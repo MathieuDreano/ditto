@@ -10,20 +10,15 @@ import {
 } from '@mui/material';
 import TableCell from '@mui/material/TableCell';
 // eslint-disable-next-line import/no-cycle
-import JsonStructure from './JsonStructure';
+import JsonStructure, { JsonNode } from './JsonStructure';
 
 export interface JsonObject {
   [key: string]: any;
 }
-export interface JsonNode {
-  name: string;
-  path: string;
-  visible: boolean;
-}
 
 function BulbiTable({ data }: { data: JsonObject[] }) {
   const mapToHeaderStructure = (keys: string[]): JsonNode[] => {
-    return keys.map((key) => ({ path: key, visible: true }));
+    return keys.map((key) => ({ name: key, path: key, visible: true }));
   };
 
   const [rows, setRows] = useState(data);

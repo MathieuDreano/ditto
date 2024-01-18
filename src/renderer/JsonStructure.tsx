@@ -12,16 +12,55 @@ import {
   Typography,
 } from '@mui/material';
 import Paper from '@mui/material/Paper';
-// eslint-disable-next-line import/no-cycle
-import { JsonNode } from './BulbiTable';
+
+export interface JsonNode {
+  name: string;
+  path: string;
+  visible: boolean;
+  children?: JsonNode[];
+}
 
 function isObjectWithKeys(value: {} | null) {
   return (
+    value !== undefined &&
+    value !== null &&
     typeof value === 'object' &&
+    typeof value !== 'string' &&
     value !== null &&
     !Array.isArray(value) &&
     Object.keys(value).length > 0
   );
+}
+
+function getChildrenNode(object: any, parentPath: string): JsonNode[] {
+  const childrenKeys = Object.keys(object);
+  const childNodes = childrenKeys.map((childKey) => {
+    const childPath =
+      parentPath === '' ? childKey : `${parentPath}.${childKey}`;
+    console.log('childPath', childPath);
+    return {
+      name: childKey,
+      path: childPath,
+      visible: false,
+      children: isObjectWithKeys(object)
+        ? getChildrenNode(object[childKey], childPath)
+        : [],
+    };
+  });
+  return childNodes;
+}
+
+export function getRootNode(rootObject: any) {
+  console.log('rootObject', rootObject);
+  const rootNode: JsonNode = {
+    name: 'root',
+    path: '',
+    visible: true,
+    children: isObjectWithKeys(rootObject)
+      ? getChildrenNode(rootObject, '')
+      : [],
+  };
+  return rootNode;
 }
 
 function JsonStructure({
@@ -33,7 +72,7 @@ function JsonStructure({
   onToggleVisibility: any;
   visibleColumns: JsonNode[];
 }) {
-  console.log(visibleColumns);
+  console.log('rootNode', getRootNode(sampleObject));
   const renderStructure = (
     objectNode: { [x: string]: any },
     parentPath = '',
@@ -62,7 +101,7 @@ function JsonStructure({
               : `${parentNode.path}.${childKey}`),
         ),
       };
-      console.log(childNode);
+      // console.log(childNode);
       return (
         <TableRow key={`${childNode.path}`}>
           <TableCell>

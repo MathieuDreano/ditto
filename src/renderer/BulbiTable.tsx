@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Button,
   Table,
@@ -9,87 +9,93 @@ import {
   Paper,
 } from '@mui/material';
 import TableCell from '@mui/material/TableCell';
-// eslint-disable-next-line import/no-cycle
-import JsonStructure, { JsonNode } from './JsonStructure';
+import JsonStructure, { getTree, JsonNode } from './JsonStructure';
 
 export interface JsonObject {
   [key: string]: any;
 }
 
-function BulbiTable({ data }: { data: JsonObject[] }) {
-  const mapToHeaderStructure = (keys: string[]): JsonNode[] => {
-    return keys.map((key) => ({ name: key, path: key, visible: true }));
-  };
-
-  const [rows, setRows] = useState(data);
-  const [headers, setHeaders] = useState(
-    mapToHeaderStructure(Object.keys(data[0])),
+const getAllPaths = (tree: JsonNode[]) => {
+  const paths: string[] = [];
+  tree.forEach(node => {
+      paths.push(node.path, ...getAllPaths(node.children ?? []))
+    }
   );
+  return paths;
+}
 
-  const [visibleColumns, setVisibleColumns] = useState(headers);
+const flatten = (nodesToFlatten: JsonNode[]): JsonNode[] => {
+  const nodes: JsonNode[] = []; // Array to hold the flattened nodes
+  nodesToFlatten.forEach(node => {
+    nodes.push(node, ...flatten(node.children ?? [])); // Recursively flatten the children
+  });
+  return nodes;
+};
 
-  function getHeaderIndex(columnKey: string) {
-    return headers.findIndex((header) => header.path === columnKey);
+const BulbiTable = ({ data }: { data: JsonObject[] }) => {
+  const sampleObject =  data[0];
+  const [tree, setTree] = useState<JsonNode[]>(getTree(data[0]));
+  const [headers, setHeaders] = useState<JsonNode[]>([...tree]);
+  const [rows, setRows] = useState<JsonObject[]>([...data]);
+  const [visiblePaths, setVisibleNodes] = useState<String[]>(flatten(tree).map(n => n.path));
+  console.log('visiblePaths', visiblePaths);
+  function getHeaderIndex(path: string) {
+    return headers.findIndex((header: JsonNode) => header.path === path);
   }
 
-  function splitInnerObject(columnKey: string) {
-    console.log(columnKey);
+  function split(header: JsonNode) {
     // Split headers
-    console.log('headers before', headers);
+    const columnKey: string = header.path;
     const firstRow: JsonObject = rows[0];
+    console.log('firstRow', firstRow);
     const objectToSplit = firstRow[columnKey];
+    console.log('splitting', objectToSplit);
+    console.log('headerToSplit', header);
     if (objectToSplit && typeof objectToSplit === 'object') {
-      const newKeys: string[] = [];
-      Object.keys(objectToSplit).forEach((innerKey) => {
-        const newKey = `${columnKey}_${innerKey}`;
-        newKeys.push(newKey);
+      headers.splice(headers.indexOf(header), 1, ...header.children??[header])
+      setHeaders(previous => {
+        return [
+          ...headers
+        ]
       });
-      setVisibleColumns([...visibleColumns, ...mapToHeaderStructure(newKeys)]);
-      headers.splice(
-        getHeaderIndex(columnKey),
-        1,
-        ...mapToHeaderStructure(newKeys),
-      );
-
-      setHeaders(headers);
-      console.log('headers after', headers);
       // Split each row
-      setRows((previousRows: any[]) =>
-        previousRows.map((row: { [x: string]: any }) => {
+      setRows((previousRows: JsonObject[]) =>
+        [...previousRows.map((row: JsonObject) => {
           if (row[columnKey] && typeof row[columnKey] === 'object') {
             Object.keys(row[columnKey]).forEach((innerKey) => {
-              const newKey = `${columnKey}_${innerKey}`;
-              console.log('newKey', newKey);
+              const newKey = `${columnKey}.${innerKey}`;
               row[newKey] = row[columnKey][innerKey];
             });
             delete row[columnKey];
           }
           return row;
-        }),
+        })]
       );
     }
   }
 
-  function combineInnerObject(columnKey: string) {
-    console.log(columnKey);
+  useEffect(() => {
+    console.log('headers', headers);
+  }, [headers]);
+
+  function regroup(columnKey: string) {
+    console.log(`regrouping ${columnKey}`);
 
     // Find columns to combine
-    const commonPrefix = columnKey.substring(0, columnKey.lastIndexOf('_'));
-    const innerKeys = headers.filter((header) =>
-      header.path.startsWith(`${commonPrefix}_`),
+    const commonPrefix = columnKey.substring(0, columnKey.lastIndexOf('.'));
+    const innerKeys = headers.filter((header: JsonNode) =>
+      header.path.startsWith(`${commonPrefix}.`),
     );
 
     if (innerKeys.length > 1) {
       // Combine headers
-      console.log('headers before', headers);
       const combinedKey = commonPrefix;
       headers.splice(
         getHeaderIndex(commonPrefix),
         innerKeys.length,
-        mapToHeaderStructure([combinedKey])[0],
+        ...[]//TODO mapToHeaderStructure([combinedKey])[0],
       );
       setHeaders([...headers]);
-      console.log('headers after', headers);
 
       // Combine in each row
       setRows((previousRows: any[]) =>
@@ -114,71 +120,77 @@ function BulbiTable({ data }: { data: JsonObject[] }) {
       );
 
       // Remove empty columns
-      setHeaders((prevHeaders) =>
-        prevHeaders.filter((key) => !key.path.startsWith(`${commonPrefix}_`)),
+      setHeaders((prevHeaders: JsonNode[]) =>
+        prevHeaders.filter((key) => !key.path.startsWith(`${commonPrefix}.`)),
       );
     }
   }
 
-  const toggleVisibility = (column: JsonNode) => {
-    if (visibleColumns.includes(column)) {
-      // hide it
-      setVisibleColumns(visibleColumns.filter((col) => col !== column));
-    } else {
-      // show it
-      setVisibleColumns([...visibleColumns, column]);
-    }
+  const toggleVisibility = (node: JsonNode) => {
+    console.log('hide or show ', node.name);
+    setVisibleNodes((prevVisibleNodes) =>
+      prevVisibleNodes.includes(node.path) ?
+        prevVisibleNodes.filter((n) => n !== node.path)
+        : [ ...prevVisibleNodes, node.path ]
+    );
   };
 
   const formatHeader = (header: string) => {
-    console.log('header', header);
     return header.toUpperCase().replaceAll('_', '.');
   };
 
   const formatCellValue = (value: null) => {
+    console.log('value:', value);
     return value !== null && typeof value === 'object'
       ? JSON.stringify(
           value,
           (key, value) => {
-            return visibleColumns.some((header) => header.path === key)
-              ? undefined
-              : value;
+            // Filter out properties based on visiblePaths
+            console.log('visiblePaths.includes(key):', visiblePaths.includes(key));
+            return visiblePaths.includes(key) ? undefined : value;
           },
           2,
         )
-      : value;
+      : value + '';
   };
+
+  const isVisible = (node: JsonNode): boolean => {
+    return visiblePaths.some((visiblePath: String) => visiblePath === node.path)
+  }
 
   return (
     <div className="data-container">
       <JsonStructure
         sampleObject={data[0]}
-        onToggleVisibility={toggleVisibility}
-        visibleColumns={visibleColumns}
+        onToggleVisibility={(node) => toggleVisibility(node)}
+        visiblePaths={visiblePaths}
       />
       <TableContainer component={Paper}>
         <Table sx={{ minWidth: 650 }} aria-label="simple table">
           <TableHead>
             <TableRow>
-              {visibleColumns.map((header) => (
+              {headers.filter(isVisible).map((header) => (
                 <TableCell key={header.path}>
                   <span style={{ cursor: 'pointer' }}>
                     {formatHeader(header.path)}
                   </span>
                   <br />
                   <div>
-                    <Button
-                      style={{ border: '1px solid #FFFFFF' }}
-                      onClick={() => combineInnerObject(header.path)}
-                    >
+                    {
+                      /*TODO extract in header cell*/
+                      header.depth > 0 && <Button
+                        style={{ border: '1px solid #FFFFFF' }}
+                        onClick={() => regroup(header.path)}
+                      >
                       -
                     </Button>
-                    <Button
+                    }
+                    {header.children && <Button
                       style={{ border: '1px solid #FFFFFF' }}
-                      onClick={() => splitInnerObject(header.path)}
+                      onClick={() => split(header)}
                     >
                       +
-                    </Button>
+                    </Button>}
                   </div>
                   <Button
                     key={header.path}
@@ -197,7 +209,7 @@ function BulbiTable({ data }: { data: JsonObject[] }) {
                 rowIndex: React.Key | null | undefined,
               ) => (
                 <tr key={rowIndex}>
-                  {visibleColumns.map((header) => (
+                  {headers.filter(isVisible).map((header) => (
                     <TableCell className="truncate-cell" key={header.path}>
                       {formatCellValue(row[header.path])}
                     </TableCell>

@@ -29,11 +29,14 @@ function isObjectWithKeys(value: {} | null) {
 export const getTree = (objectNode: JsonObject, depth = 0, parentPath?: string): JsonNode[] => {
   return Object.keys(objectNode).map((key) => {
     const path = [parentPath, key].filter(Boolean).join('.');
+    const isArray = Array.isArray(objectNode[key]);
+    const keyObject = objectNode[key];
     return {
       name: key,
       path: path,
       depth: depth,
-      children: isObjectWithKeys(objectNode[key]) ? getTree(objectNode[key], depth++, path) : undefined
+      isArray: isArray,
+      children: isObjectWithKeys(isArray && (keyObject.length > 0) ? keyObject[0] : keyObject) ? getTree(isArray ? keyObject[0] : keyObject, depth+1, path) : undefined
     }
   });
 };

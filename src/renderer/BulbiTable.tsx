@@ -47,17 +47,11 @@ const BulbiTable = ({ data }: { data: JsonObject[] }) => {
     // Split headers
     const columnKey: string = header.path;
     const firstRow: JsonObject = rows[0];
-    console.log('firstRow', firstRow);
     const objectToSplit = firstRow[columnKey];
     console.log('splitting', objectToSplit);
-    console.log('headerToSplit', header);
     if (objectToSplit && typeof objectToSplit === 'object') {
-      headers.splice(headers.indexOf(header), 1, ...header.children??[header])
-      setHeaders(previous => {
-        return [
-          ...headers
-        ]
-      });
+      headers.splice(headers.indexOf(header), 1, ...header.children??[header]);
+      setHeaders(previous => ([...headers]));
       // Split each row
       setRows((previousRows: JsonObject[]) =>
         [...previousRows.map((row: JsonObject) => {
@@ -128,10 +122,10 @@ const BulbiTable = ({ data }: { data: JsonObject[] }) => {
 
   const toggleVisibility = (node: JsonNode) => {
     console.log('hide or show ', node.name);
-    setVisibleNodes((prevVisibleNodes) =>
-      prevVisibleNodes.includes(node.path) ?
-        prevVisibleNodes.filter((n) => n !== node.path)
-        : [ ...prevVisibleNodes, node.path ]
+    setVisibleNodes((prev) =>
+      prev.includes(node.path) ?
+        [...prev.filter((n) => n !== node.path)]
+        : [ ...prev, node.path ]
     );
   };
 

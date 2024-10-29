@@ -50,7 +50,12 @@ const configuration: webpack.Configuration = {
               importLoaders: 1,
             },
           },
-          'sass-loader',
+          {
+            loader: "sass-loader",
+            options: {
+               api: "modern-compiler",
+             },
+           },
         ],
         include: /\.module\.s?(c|a)ss$/,
       },

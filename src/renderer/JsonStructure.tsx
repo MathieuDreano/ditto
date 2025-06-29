@@ -16,14 +16,8 @@ export interface JsonNode {
   children?: JsonNode[];
 }
 
-function isObjectWithKeys(value: {} | null) {
-  return (
-    value &&
-    typeof value === 'object' &&
-    typeof value !== 'string' &&
-    !Array.isArray(value) &&
-    Object.keys(value).length > 0
-  );
+function isObjectWithKeys(value: unknown): boolean {
+  return typeof value === 'object' && value !== null && Object.keys(value).length > 0;
 }
 
 export const getTree = (objectNode: JsonObject, depth = 0, parentPath?: string): JsonNode[] => {
@@ -41,7 +35,7 @@ export const getTree = (objectNode: JsonObject, depth = 0, parentPath?: string):
   });
 };
 
-function JsonStructure({
+const JsonStructure = ({
   sampleObject,
   onToggleVisibility,
   visiblePaths
@@ -49,7 +43,7 @@ function JsonStructure({
   sampleObject: object;
   onToggleVisibility: (node: JsonNode) => void;
   visiblePaths: String[];
-}) {
+}) => {
 
   const [tree, _setTree] = useState(getTree(sampleObject))
   console.log('tree: ', tree);

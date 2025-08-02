@@ -17,7 +17,7 @@ export interface JsonNode {
 }
 
 function isObjectWithKeys(value: unknown): boolean {
-  return typeof value === 'object' && value !== null && Object.keys(value).length > 0;
+  return typeof value === 'object' && value !== null && Object.keys(value).length > 0;
 }
 
 export const getTree = (objectNode: JsonObject, depth = 0, parentPath?: string): JsonNode[] => {

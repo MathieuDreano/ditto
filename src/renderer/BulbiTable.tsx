@@ -39,26 +39,27 @@ const BulbiTable = ({ data }: { data: JsonObject[] }) => {
   function split(header: JsonNode) {
     console.log('splitting', header);
     const keyToSplit: string = header.path;
-    if (header.children?.length > 0) {
-      // Split header
-      setHeaders(previous => {
-        previous.splice(previous.indexOf(header), 1, ...header.children);
-        return [...previous];
-      });
-      // Split each row
-      setRows((prev: JsonObject[]) =>
-        [...prev.map((row: JsonObject) => {
-          if (row[keyToSplit] && typeof row[keyToSplit] === 'object') {
-            Object.keys(row[keyToSplit]).forEach((innerKey) => {
-              const newKey = `${keyToSplit}.${innerKey}`;
-              row[newKey] = row[keyToSplit][innerKey];
-            });
-            delete row[keyToSplit];
-          }
-          return row;
-        })]
-      );
+    if (!Array.isArray(header.children) || header.children.length === 0) {
+      console.warn('Header does not have children to split:', header);
     }
+
+    setHeaders(previous => {
+      previous.splice(previous.indexOf(header), 1, ...header.children as JsonNode[]);
+      return [...previous];
+    });
+    // Split each row
+    setRows((prev: JsonObject[]) =>
+      [...prev.map((row: JsonObject) => {
+        if (row[keyToSplit] && typeof row[keyToSplit] === 'object') {
+          Object.keys(row[keyToSplit]).forEach((innerKey) => {
+            const newKey = `${keyToSplit}.${innerKey}`;
+            row[newKey] = row[keyToSplit][innerKey];
+          });
+          delete row[keyToSplit];
+        }
+        return row;
+      })]
+    );
   }
 
   useEffect(() => {

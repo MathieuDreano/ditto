@@ -22,6 +22,7 @@ const electronHandler = {
       ipcRenderer.once(channel, (_event, ...args) => func(...args));
     },
   },
+  openFile: () => ipcRenderer.invoke('dialog:openFile'),
 };
 
 contextBridge.exposeInMainWorld('electron', electronHandler);

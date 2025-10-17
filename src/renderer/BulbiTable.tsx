@@ -11,6 +11,7 @@ import {
 import TableCell from '@mui/material/TableCell';
 import JsonStructure, { getTree, JsonNode } from './JsonStructure';
 import HeaderCell from './HeaderCell';
+import { filterData } from './filter';
 
 export interface JsonObject {
   [key: string]: any;
@@ -31,6 +32,16 @@ const BulbiTable = ({ data }: { data: JsonObject[] }) => {
   const [headers, setHeaders] = useState<JsonNode[]>([...tree]);
   const [rows, setRows] = useState<JsonObject[]>([...data]);
   const [visiblePaths, setVisibleNodes] = useState<String[]>(flatten(tree).map(n => n.path));
+  const [keptPaths, setKeptPaths] = useState<String[]>([]);
+
+  const onKeepNode = (node: JsonNode) => {
+    console.log('keeping ', node.name);
+    setKeptPaths((prev) =>
+      prev.includes(node.path) ?
+        [...prev.filter((n) => n !== node.path)]
+        : [ ...prev, node.path ]
+    );
+  };
 
   function getHeaderIndex(path: string) {
     return headers.findIndex((header: JsonNode) => header.path === path);
@@ -150,6 +161,8 @@ const BulbiTable = ({ data }: { data: JsonObject[] }) => {
         sampleObject={data[0]}
         onToggleVisibility={(node) => toggleVisibility(node)}
         visiblePaths={visiblePaths}
+        onKeepNode={onKeepNode}
+        keptPaths={keptPaths}
       />
       <TableContainer component={Paper}>
         <Table sx={{ minWidth: 650 }} aria-label="simple table">
@@ -157,12 +170,12 @@ const BulbiTable = ({ data }: { data: JsonObject[] }) => {
             <TableRow>
               {
                 headers.filter(isVisible).map(
-                  (header) =>(<HeaderCell header={header} onToggleVisibility={toggleVisibility} onSplit={split} onRegroup={regroup} />))
+                  (header) =>(<HeaderCell key={header.path} header={header} onToggleVisibility={toggleVisibility} onSplit={split} onRegroup={regroup} />))
               }
             </TableRow>
           </TableHead>
           <TableBody>
-            {rows.map(
+            {filterData(rows, keptPaths).map(
               (row: { [x: string]: any }, rowIndex: React.Key | null | undefined,) => (
                 <tr key={rowIndex}>
                   {headers.filter(isVisible).map((header) => (

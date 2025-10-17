@@ -5,11 +5,7 @@ import {
 import { JsonNode } from './JsonStructure';
 import TableCell from '@mui/material/TableCell';
 
-const HeaderCell = ({ header, onSplit, onRegroup, onToggleVisibility }: { header: JsonNode, onSplit: function, onRegroup: function, onToggleVisibility: function }) => {
-  function getHeaderIndex(path: string) {
-    return headers.findIndex((header: JsonNode) => header.path === path);
-  }
-
+const HeaderCell = ({ header, onSplit, onRegroup, onToggleVisibility }: { header: JsonNode, onSplit: Function, onRegroup: Function, onToggleVisibility: Function }) => {
   const formatHeader = (header: string) => {
     return header.toUpperCase().replaceAll('_', '.');
   };

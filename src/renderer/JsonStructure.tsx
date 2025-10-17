@@ -38,21 +38,30 @@ export const getTree = (objectNode: JsonObject, depth = 0, parentPath?: string):
 const JsonStructure = ({
   sampleObject,
   onToggleVisibility,
-  visiblePaths
+  visiblePaths,
+  onKeepNode,
+  keptPaths,
 }: {
   sampleObject: object;
   onToggleVisibility: (node: JsonNode) => void;
   visiblePaths: String[];
+  onKeepNode: (node: JsonNode) => void;
+  keptPaths: String[];
 }) => {
 
   const [tree, _setTree] = useState(getTree(sampleObject))
-  console.log('tree: ', tree);
+
   const isVisible = (node: JsonNode): boolean => {
     return visiblePaths.some((visiblePath: String) => visiblePath === node.path)
   }
 
+  const isKept = (node: JsonNode): boolean => {
+    return keptPaths.some((keptPath: String) => keptPath === node.path)
+  }
+
   const getNodeRow = (node: JsonNode) => {
     const visible = isVisible(node);
+    const kept = isKept(node);
     return (
       <TableRow key={`${node.path}`}>
         <TableCell>
@@ -64,6 +73,13 @@ const JsonStructure = ({
               <span style={ visible ? undefined : { textDecoration: 'line-through' } }>
                 {node.name}
               </span>
+          </Button>
+          <Button
+            onClick={() => onKeepNode(node)}
+            variant="outlined"
+            color={ kept ? 'success' : 'secondary'}
+          >
+            Keep
           </Button>
         </TableCell>
         <TableCell>

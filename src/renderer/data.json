@@ -14,10 +14,10 @@
       "categoryPageType": "LIST_PAGE",
       "displayedInMenu": true,
       "highlightedOnUltimate": false,
-      "itemLevelDisplayMode": "PRODUCT",
+      "itemLevelDisplayMode": "MODEL",
       "localDescription": {
         "fr": {
-          "description": "<p>Pour installer rapidement et facilement un point d\u2019eau dans votre jardin, la piscine tubulaire est l\u2019une des meilleures installations. Bien moins ch\u00e8re qu\u2019une piscine creus\u00e9e, ce type de piscine vous permet de profiter pleinement de l\u2019\u00e9t\u00e9 gr\u00e2ce \u00e0 une piscine dans laquelle vous pourrez vous rafra\u00eechir. En fonction de vos crit\u00e8res de recherche et de la place disponible dans votre jardin, vous trouverez la piscine tubulaire id\u00e9ale avec Decathlon. En plus de votre piscine, n\u2019h\u00e9sitez pas \u00e0 vous \u00e9quiper avec tous les <a href=\"https://www.decathlon.fr/browse/c0-equipements-loisirs/c1-dans-la-piscine/_/N-o4drsq\">accessoires de piscine</a> essentiels.</p>",
+          "description": "<p>Dot\u00e9e de plusieurs hame\u00e7ons r\u00e9partis en couronne, la turlutte fait partie des nombreux mod\u00e8les de leurres de p\u00eache existants. Ces app\u00e2ts artificiels servent \u00e0 attirer diverses esp\u00e8ces de poissons, comme les carnassiers ou les poissons blancs, en imitant la forme et les mouvements de leurs proies habituelles. Si vous d\u00e9sirez p\u00eacher la seiche et le calamar en mer, la turlutte est le leurre id\u00e9al. Plomb\u00e9es ou de surface, d\u00e9couvrez d\u00e8s maintenant tous nos mod\u00e8les de turluttes seiche et calamar, et optimisez vos chances de les attraper en nombre !</p>",
           "searchAlternativeName": "",
           "surfooter": "",
           "title": ""
@@ -54,102 +54,11 @@
         ],
         "excludedValues": [
         ],
-        "filterType": "COLOR",
+        "filterType": "STRUCTURATION_TYPE",
         "preselectedValues": [
         ],
-        "sortType": "NONE",
-        "value": "color"
-      }
-    ],
-    "hierarchicalParentId": "c4bd934f-8028-41cb-bbaf-6c64ffb787f7",
-    "htcArticleId": null,
-    "id": "000f566b-8332-4ffd-a016-ab7b6e0ae4f4",
-    "itemIds": [
-      "09cb1eaf-e7a8-41b8-9be1-5bad6bb39ce8",
-      "ebb6b384-36a3-426b-80ca-8721ca7cf2e4",
-      "a5ed4545-4b01-4654-bf48-67e9d8b2b3a8",
-      "a984c1aa-f2c4-4f4d-bc00-7e0256d196dc",
-      "5bd8dd82-cec7-476f-bf8b-9fdc4001965e",
-      "265d8140-3c2f-425e-a250-1ac1578c104d",
-      "5d0570e5-fb69-4bb9-b935-8bf0f9dc4abd",
-      "019e064c-1ce0-4ad5-aaac-7691758fb2f1",
-      "fb1b1a0f-6cd5-4da3-b250-17dfa7a77017",
-      "3427349a-7ad2-4937-8ae6-c87bb60bd4be"
-    ],
-    "name": "Piscines tubulaires",
-    "rankingRules": "Ranking_*",
-    "seo": {
-      "canonicalCategoryId": null,
-      "linkedCategoryId": null,
-      "localSeoSettings": {
-      }
-    },
-    "translations": [
-      {
-        "label": "Piscines tubulaires",
-        "language": "fr"
-      }
-    ]
-  },
-  {
-    "allSports": false,
-    "childCategoryIds": [
-    ],
-    "displaySettings": {
-      "associatedCategories": {
-        "categories": [
-        ],
-        "numberOfElements": -1
-      },
-      "associatedSports": [
-      ],
-      "categoryPageType": "LIST_PAGE",
-      "displayedInMenu": true,
-      "highlightedOnUltimate": false,
-      "itemLevelDisplayMode": "MODEL",
-      "localDescription": {
-        "fr": {
-          "description": "Retrouvez toute la collection femme des Jeux Olympiques et Paralympiques de Paris 2024, sous licence officielle. ",
-          "searchAlternativeName": "",
-          "surfooter": "",
-          "title": ""
-        }
-      },
-      "sportDesktopBackgroundPixlId": "",
-      "sportMobileBackgroundPixlId": "",
-      "sportThumbnailPixlId": "",
-      "visualFilterPixlId": ""
-    },
-    "filters": [
-      {
-        "boostedValues": [
-        ],
-        "buriedValues": [
-        ],
-        "childFilters": [
-        ],
-        "excludedValues": [
-        ],
-        "filterType": "COLOR",
-        "preselectedValues": [
-        ],
-        "sortType": "NONE",
-        "value": "color"
-      },
-      {
-        "boostedValues": [
-        ],
-        "buriedValues": [
-        ],
-        "childFilters": [
-        ],
-        "excludedValues": [
-        ],
-        "filterType": "ECODESIGN",
-        "preselectedValues": [
-        ],
-        "sortType": "NONE",
-        "value": "ecodesign"
+        "sortType": "DEFAULT",
+        "value": "281"
       },
       {
         "boostedValues": [
@@ -164,7 +73,52 @@
         "preselectedValues": [
         ],
         "sortType": "DEFAULT",
-        "value": "395"
+        "value": "67"
+      },
+      {
+        "boostedValues": [
+        ],
+        "buriedValues": [
+        ],
+        "childFilters": [
+        ],
+        "excludedValues": [
+        ],
+        "filterType": "STRUCTURATION_TYPE",
+        "preselectedValues": [
+        ],
+        "sortType": "DEFAULT",
+        "value": "314"
+      },
+      {
+        "boostedValues": [
+        ],
+        "buriedValues": [
+        ],
+        "childFilters": [
+        ],
+        "excludedValues": [
+        ],
+        "filterType": "STRUCTURATION_TYPE",
+        "preselectedValues": [
+        ],
+        "sortType": "DEFAULT",
+        "value": "174"
+      },
+      {
+        "boostedValues": [
+        ],
+        "buriedValues": [
+        ],
+        "childFilters": [
+        ],
+        "excludedValues": [
+        ],
+        "filterType": "BRAND",
+        "preselectedValues": [
+        ],
+        "sortType": "PRODUCTS_NUMBER",
+        "value": "brand"
       },
       {
         "boostedValues": [
@@ -182,39 +136,67 @@
         "value": "price"
       }
     ],
-    "hierarchicalParentId": "43ef7804-70f4-426a-b280-215cb7aa549c",
-    "htcArticleId": null,
-    "id": "0022d55e-a6aa-435a-a5fb-02cc88e56e28",
+    "hierarchicalParentId": "802dc1cc-7c4d-402c-880a-b5a5f8124de8",
+    "htcArticleId": "5b57aa22-3657-45e6-9376-5e04b453dcaf",
+    "id": "77e90b36-d4cc-4277-bad6-e0538201676d",
     "itemIds": [
-      "344642",
-      "344026",
-      "342840",
-      "350166",
-      "856361fb-4980-44db-abc3-cbb934bb2631",
-      "349993",
-      "348167",
-      "b0732d3b-0f3f-4c31-b5d9-06a616077e89",
-      "344363"
+      "344982",
+      "X8334499",
+      "325952",
+      "X8334500",
+      "325931",
+      "333147",
+      "X8510875",
+      "X8510876",
+      "325922",
+      "X8592266",
+      "X8334503",
+      "X8510877",
+      "325923",
+      "X8590287",
+      "X8334504",
+      "X8590288",
+      "X8592268",
+      "X8334505",
+      "325815",
+      "X8592269",
+      "X8334506",
+      "X8590256",
+      "X8353438",
+      "X8353439",
+      "338184",
+      "X8568385",
+      "X8568387",
+      "X8568388",
+      "X8625445",
+      "345000",
+      "X8592270",
+      "X8625446",
+      "344991",
+      "X8334497",
+      "344981",
+      "X8334498",
+      "325951"
     ],
-    "name": "Jeux Paris 2024",
+    "name": "Turluttes seiche et calamar",
     "rankingRules": "Ranking_*",
     "seo": {
       "canonicalCategoryId": null,
-      "linkedCategoryId": "0022d55e-a6aa-435a-a5fb-02cc88e56e28",
+      "linkedCategoryId": "77e90b36-d4cc-4277-bad6-e0538201676d",
       "localSeoSettings": {
         "fr": {
           "categoryUrlFragment": "",
           "follow": true,
-          "h1": "Jeux paris 2024 femme",
+          "h1": "Turluttes seiche et calamar",
           "index": true,
-          "metaDescription": "Retrouvez toute la collection femme des Jeux Olympiques et Paralympiques de Paris 2024, sous licence officielle.",
-          "metaTitle": "Jeux Paris 2024 Femme | Decathlon"
+          "metaDescription": "D\u00e9couvrez notre s\u00e9lection de turluttes pour p\u00eacher la seiche et le calamar.",
+          "metaTitle": "Turluttes seiche et calamar | P\u00eache en mer | Decathlon"
         }
       }
     },
     "translations": [
       {
-        "label": "Jeux Paris 2024",
+        "label": "Turluttes seiche et calamar",
         "language": "fr"
       }
     ]

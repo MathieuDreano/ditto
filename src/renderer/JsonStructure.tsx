@@ -42,13 +42,13 @@ const JsonStructure = ({
 }: {
   sampleObject: object;
   onToggleVisibility: (node: JsonNode) => void;
-  visiblePaths: String[];
+  visiblePaths: string[];
 }) => {
 
   const [tree, _setTree] = useState(getTree(sampleObject))
   console.log('tree: ', tree);
   const isVisible = (node: JsonNode): boolean => {
-    return visiblePaths.some((visiblePath: String) => visiblePath === node.path)
+    return visiblePaths.some((visiblePath: string) => visiblePath === node.path)
   }
 
   const getNodeRow = (node: JsonNode) => {

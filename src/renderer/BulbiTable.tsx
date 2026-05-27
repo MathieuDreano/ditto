@@ -42,7 +42,7 @@ const BulbiTable = ({ data }: { data: JsonObject[] }) => {
   const [tree, setTree] = useState<JsonNode[]>(getTree(data[0]));
   const [headers, setHeaders] = useState<JsonNode[]>([...tree]);
   const [rows, setRows] = useState<JsonObject[]>([...data]);
-  const [visiblePaths, setVisiblePaths] = useState<String[]>(flatten(tree).map(n => n.path));
+  const [visiblePaths, setVisiblePaths] = useState<string[]>(flatten(tree).map(n => n.path));
 
   useEffect(() => {
     console.log('headers useEffect', headers);
@@ -141,14 +141,14 @@ const BulbiTable = ({ data }: { data: JsonObject[] }) => {
     return header.toUpperCase().replaceAll('_', '.');
   };
 
-  const formatCellValue = (value: any) => {
+  const formatCellValue = (value: unknown) => {
     return value !== null && typeof value === 'object'
       ? JSON.stringify(value, null, 2)
-      : value + '';
+      : String(value);
   };
 
   const isVisible = (node: JsonNode): boolean => {
-    return visiblePaths.some((visiblePath: String) => visiblePath === node.path)
+    return visiblePaths.some((visiblePath: string) => visiblePath === node.path)
   }
 
   return (

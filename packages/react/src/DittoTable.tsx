@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -61,6 +62,8 @@ export function DittoTable(props: DittoTableProps) {
 }
 
 const PANEL_LIMITS = { fields: [200, 520], inspector: [260, 900] } as const;
+/** Below this width (see the `@container ditto` rule in styles.css) panels become drawers over the grid. */
+const DRAWER_WIDTH = 820;
 
 /** The standard Ditto UI. Render it inside a `DittoProvider`. */
 export function DittoLayout({
@@ -76,11 +79,19 @@ export function DittoLayout({
   hideFilterBar,
   hideStatusBar,
   onRowClick,
+  renderCell,
 }: DittoLayoutProps) {
   const d = useDittoContext();
   const rootRef = useRef<HTMLDivElement>(null);
   const [portal, setPortal] = useState<HTMLDivElement | null>(null);
   const [widths, setWidths] = useState({ fields: 270, inspector: 400 });
+
+  // A drawer would hide the data, so narrow containers start with the fields panel closed.
+  useLayoutEffect(() => {
+    const width = rootRef.current?.getBoundingClientRect().width ?? 0;
+    if (width > 0 && width <= DRAWER_WIDTH) d.setPanels({ fields: false });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only on mount
+  }, []);
 
   const onKey = useCallback(
     (event: KeyboardEvent | ReactKeyboardEvent) => {
@@ -166,9 +177,9 @@ export function DittoLayout({
               />
             </>
           )}
-          <main className="dt-main">
-            <Grid onRowClick={onRowClick} />
-          </main>
+          <div className="dt-main">
+            <Grid onRowClick={onRowClick} renderCell={renderCell} />
+          </div>
           {d.panels.inspector && (
             <>
               <div

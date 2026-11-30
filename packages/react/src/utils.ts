@@ -22,7 +22,8 @@ const CHAR = 7.2;
 
 /** A reasonable initial width for a column, from its statistics. */
 export function defaultWidth(field: FieldNode | undefined, label: string): number {
-  const header = Math.min(label.length * CHAR + 56, 260);
+  // Label plus the type badge, menu button and padding.
+  const header = Math.min(label.length * 8 + 76, 260);
   if (!field) return Math.max(120, header);
   let content: number;
   if (field.kind === 'object' || field.kind === 'map') content = 200;

@@ -117,7 +117,7 @@ export function ColumnMenu({ column, anchor, onClose, onAutoFit }: ColumnMenuPro
           ) : (
             <div className="dt-menu-title">{label}</div>
           )}
-          <code className="dt-path">{column.id}</code>
+          {(renaming || column.id !== label) && <code className="dt-path">{column.id}</code>}
           {field && (
             <div className="dt-menu-stats">
               {percent(field.rowsNonEmpty, schema.rowCount)} filled · {field.distinctCapped ? '≥' : ''}

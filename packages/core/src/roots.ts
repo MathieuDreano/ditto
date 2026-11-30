@@ -43,13 +43,137 @@ function positionToLineColumn(text: string, position: number) {
   return { line, column };
 }
 
+class SyntaxStop {
+  constructor(readonly at: number) {}
+}
+
+/**
+ * Offset of the first JSON syntax error, or undefined when the text is valid. Engines do not
+ * always report it (V8 says "Unexpected token '}', … is not valid JSON"), so we find it ourselves.
+ */
+export function locateJsonError(text: string): number | undefined {
+  const length = text.length;
+  let i = 0;
+  const fail = (): never => {
+    throw new SyntaxStop(i);
+  };
+  const space = () => {
+    while (i < length) {
+      const c = text.charCodeAt(i);
+      if (c === 32 || c === 9 || c === 10 || c === 13) i += 1;
+      else break;
+    }
+  };
+  const literal = (word: string) => {
+    if (!text.startsWith(word, i)) fail();
+    i += word.length;
+  };
+  const string = () => {
+    i += 1;
+    while (i < length) {
+      const c = text.charCodeAt(i);
+      if (c === 34) {
+        i += 1;
+        return;
+      }
+      if (c === 92) {
+        const escape = text[i + 1];
+        if (escape === 'u') {
+          if (!/^[0-9a-fA-F]{4}$/.test(text.slice(i + 2, i + 6))) {
+            i += 1;
+            fail();
+          }
+          i += 6;
+          continue;
+        }
+        if (escape === undefined || !'"\\/bfnrt'.includes(escape)) {
+          i += 1;
+          fail();
+        }
+        i += 2;
+        continue;
+      }
+      if (c < 32) fail();
+      i += 1;
+    }
+    fail();
+  };
+  const numberPattern = /-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/y;
+  const number = () => {
+    numberPattern.lastIndex = i;
+    const match = numberPattern.exec(text);
+    if (!match || match[0] === '' || match[0] === '-') fail();
+    i += (match as RegExpExecArray)[0].length;
+  };
+  const value = (): void => {
+    space();
+    const c = text[i];
+    if (c === '{') {
+      i += 1;
+      space();
+      if (text[i] === '}') {
+        i += 1;
+        return;
+      }
+      for (;;) {
+        space();
+        if (text[i] !== '"') fail();
+        string();
+        space();
+        if (text[i] !== ':') fail();
+        i += 1;
+        value();
+        space();
+        if (text[i] === ',') i += 1;
+        else if (text[i] === '}') {
+          i += 1;
+          return;
+        } else fail();
+      }
+    }
+    if (c === '[') {
+      i += 1;
+      space();
+      if (text[i] === ']') {
+        i += 1;
+        return;
+      }
+      for (;;) {
+        value();
+        space();
+        if (text[i] === ',') i += 1;
+        else if (text[i] === ']') {
+          i += 1;
+          return;
+        } else fail();
+      }
+    }
+    if (c === '"') return string();
+    if (c === 't') return literal('true');
+    if (c === 'f') return literal('false');
+    if (c === 'n') return literal('null');
+    if (c === '-' || (c !== undefined && c >= '0' && c <= '9')) return number();
+    fail();
+  };
+  try {
+    value();
+    space();
+    if (i < length) fail();
+    return undefined;
+  } catch (error) {
+    // Deep nesting can overflow the stack: the position is then unknown.
+    return error instanceof SyntaxStop ? error.at : undefined;
+  }
+}
+
 function toParseError(error: unknown, text: string): JsonParseError {
   const message = error instanceof Error ? error.message : String(error);
   const lineColumn = /line (\d+) column (\d+)/.exec(message);
   if (lineColumn) return new JsonParseError(message, Number(lineColumn[1]), Number(lineColumn[2]));
   const position = /position (\d+)/.exec(message);
-  if (position) {
-    const { line, column } = positionToLineColumn(text, Number(position[1]));
+  const at = position ? Number(position[1]) : locateJsonError(text);
+  if (at !== undefined) {
+    const { line, column } = positionToLineColumn(text, at);
     return new JsonParseError(message, line, column);
   }
   return new JsonParseError(message);

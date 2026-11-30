@@ -75,6 +75,8 @@ type GroupSummary = { kind: 'aggregate'; fn: AggregateFn; value: unknown } | { k
 
 export interface GridProps {
   onRowClick?: (record: JsonRow, row: ViewRow) => void;
+  /** Custom cell content. Return `undefined` to use the default rendering. */
+  renderCell?: (value: unknown, column: ColumnSpec, row: ViewRow) => ReactNode | undefined;
 }
 
 function dittoComparable(value: unknown): boolean {
@@ -108,7 +110,7 @@ function sum(values: readonly number[], from = 0, to = values.length): number {
 }
 
 /** The virtualized table: multi-level headers, pinned columns, group rows. */
-export function Grid({ onRowClick }: GridProps) {
+export function Grid({ onRowClick, renderCell }: GridProps) {
   const d = useDittoContext();
   const { view, schema, columns, items, setView, selection } = d;
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -647,6 +649,7 @@ export function Grid({ onRowClick }: GridProps) {
           const value = cellValue(row, column.path);
           const ditto =
             previous !== null && dittoComparable(value) && valueKey(cellValue(previous, column.path)) === valueKey(value);
+          const custom = ditto ? undefined : renderCell?.(value, column, row);
           return (
             <div
               key={column.id}
@@ -668,7 +671,7 @@ export function Grid({ onRowClick }: GridProps) {
                   〃
                 </span>
               ) : (
-                <CellValue value={value} display={column.display} />
+                custom === undefined ? <CellValue value={value} display={column.display} /> : custom
               )}
             </div>
           );

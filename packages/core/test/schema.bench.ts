@@ -43,6 +43,8 @@ describe('100k rows', () => {
     expect(time('inferSchema', () => inferSchema(rows))).toBeLessThan(5_000);
   });
   it('runPipeline', () => {
-    expect(time('runPipeline (unwind + filter + search + sort + group)', () => runPipeline(rows, view))).toBeLessThan(5_000);
+    expect(
+      time('runPipeline (unwind + filter + search + sort + group)', () => runPipeline(rows, view)),
+    ).toBeLessThan(5_000);
   });
 });

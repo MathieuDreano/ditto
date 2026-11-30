@@ -49,7 +49,10 @@ export class Loader {
 
   private ensureWorker(): Worker {
     if (this.worker) return this.worker;
-    const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module', name: 'ditto-loader' });
+    const worker = new Worker(new URL('./worker.ts', import.meta.url), {
+      type: 'module',
+      name: 'ditto-loader',
+    });
     worker.addEventListener('message', (event: MessageEvent<WorkerResponse>) => {
       const message = event.data;
       const entry = this.pending.get(message.id);
@@ -60,7 +63,10 @@ export class Loader {
       }
       this.pending.delete(message.id);
       if (message.type === 'ok') entry.resolve({ dataset: message.dataset, bytes: message.bytes });
-      else entry.reject(new LoadFailure(message.error.message, message.error.line, message.error.column));
+      else
+        entry.reject(
+          new LoadFailure(message.error.message, message.error.line, message.error.column),
+        );
     });
     worker.addEventListener('error', (event) => {
       const error = new LoadFailure(event.message || 'The document could not be processed.');

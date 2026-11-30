@@ -10,7 +10,9 @@ export function schemaFingerprint(schema: Schema): string {
   const rows = Math.max(1, schema.scannedRows);
   const ids = flattenFields(schema)
     .filter((field) => {
-      const depth = field.path.filter((segment) => segment !== EACH && segment !== EACH_VALUE).length;
+      const depth = field.path.filter(
+        (segment) => segment !== EACH && segment !== EACH_VALUE,
+      ).length;
       return depth <= 2 && field.rowsPresent / rows >= 0.5 && !field.path.includes(EACH_VALUE);
     })
     .map((field) => field.id)

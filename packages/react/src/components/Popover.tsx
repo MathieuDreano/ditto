@@ -16,7 +16,14 @@ export interface PopoverProps {
 const MARGIN = 8;
 
 /** A floating panel positioned next to an anchor rectangle, closed on Escape or outside click. */
-export function Popover({ anchor, onClose, children, className, align = 'start', label }: PopoverProps) {
+export function Popover({
+  anchor,
+  onClose,
+  children,
+  className,
+  align = 'start',
+  label,
+}: PopoverProps) {
   const container = useContext(PortalContext);
   const ref = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
@@ -34,7 +41,8 @@ export function Popover({ anchor, onClose, children, className, align = 'start',
     let left = align === 'end' ? anchor.right - width : anchor.left;
     left = Math.max(MARGIN, Math.min(left, vw - width - MARGIN));
     let top = anchor.bottom + 4;
-    if (top + height > vh - MARGIN && anchor.top - height - 4 > MARGIN) top = anchor.top - height - 4;
+    if (top + height > vh - MARGIN && anchor.top - height - 4 > MARGIN)
+      top = anchor.top - height - 4;
     top = Math.max(MARGIN, Math.min(top, vh - height - MARGIN));
     setPosition({ top, left });
   }, [anchor, align]);
@@ -42,14 +50,20 @@ export function Popover({ anchor, onClose, children, className, align = 'start',
   useLayoutEffect(() => {
     const element = ref.current;
     const previous = document.activeElement as HTMLElement | null;
-    const focusable = element?.querySelector<HTMLElement>('[data-autofocus], input, button, [tabindex]');
+    const focusable = element?.querySelector<HTMLElement>(
+      '[data-autofocus], input, button, [tabindex]',
+    );
     focusable?.focus({ preventScroll: true });
     const onPointer = (event: PointerEvent) => {
       if (!element || element.contains(event.target as Node)) return;
       // a press on the toggle that opened the popover is left to its click handler
       const a = anchorRef.current;
       const onAnchor =
-        a.width > 0 && event.clientX >= a.left && event.clientX <= a.right && event.clientY >= a.top && event.clientY <= a.bottom;
+        a.width > 0 &&
+        event.clientX >= a.left &&
+        event.clientX <= a.right &&
+        event.clientY >= a.top &&
+        event.clientY <= a.bottom;
       if (!onAnchor) onCloseRef.current();
     };
     const onKey = (event: KeyboardEvent) => {

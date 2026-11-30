@@ -2,7 +2,14 @@
   "name": "@mdreano/ditto-react",
   "version": "0.1.0",
   "description": "React components to explore lists of arbitrary JSON objects as a focused table: hide/expand columns, group, unwind arrays, filter with facets, inspect rows.",
-  "keywords": ["react", "json", "table", "data-grid", "explorer", "virtualized"],
+  "keywords": [
+    "react",
+    "json",
+    "table",
+    "data-grid",
+    "explorer",
+    "virtualized"
+  ],
   "license": "MIT",
   "author": "Mathieu DREANO <mathieu.dreano@gmail.com>",
   "repository": {
@@ -11,7 +18,9 @@
     "directory": "packages/react"
   },
   "type": "module",
-  "sideEffects": ["**/*.css"],
+  "sideEffects": [
+    "**/*.css"
+  ],
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -28,7 +37,10 @@
     },
     "./styles.css": "./dist/styles.css"
   },
-  "files": ["dist", "README.md"],
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "scripts": {
     "build": "tsup",
     "typecheck": "tsc --noEmit -p tsconfig.json"

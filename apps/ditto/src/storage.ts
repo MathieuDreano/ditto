@@ -51,17 +51,28 @@ export function recentId(kind: SourceKind, key: string): string {
 }
 
 export function listRecents(): Promise<RecentEntry[]> {
-  return safe(async (s) => ((await get<RecentEntry[]>(RECENTS, s)) ?? []).sort((a, b) => b.openedAt - a.openedAt), []);
+  return safe(
+    async (s) =>
+      ((await get<RecentEntry[]>(RECENTS, s)) ?? []).sort((a, b) => b.openedAt - a.openedAt),
+    [],
+  );
 }
 
 /** Adds (or moves to the top) an entry; keeps the content when given and small enough. */
-export async function addRecent(entry: Omit<RecentEntry, 'stored'>, content?: Blob): Promise<RecentEntry[]> {
+export async function addRecent(
+  entry: Omit<RecentEntry, 'stored'>,
+  content?: Blob,
+): Promise<RecentEntry[]> {
   return safe(async (s) => {
     const keep = Boolean(content && content.size <= MAX_STORED_BYTES);
     if (content && keep) await set(`content:${entry.id}`, content, s);
     const current = (await get<RecentEntry[]>(RECENTS, s)) ?? [];
     const previous = current.find((item) => item.id === entry.id);
-    const stored = keep || entry.kind === 'sample' || entry.kind === 'url' || Boolean(previous?.stored && !content);
+    const stored =
+      keep ||
+      entry.kind === 'sample' ||
+      entry.kind === 'url' ||
+      Boolean(previous?.stored && !content);
     const next = [{ ...entry, stored }, ...current.filter((item) => item.id !== entry.id)];
     for (const dropped of next.slice(MAX_RECENTS)) await del(`content:${dropped.id}`, s);
     await set(RECENTS, next.slice(0, MAX_RECENTS), s);

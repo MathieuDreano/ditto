@@ -35,7 +35,14 @@ export function processDocument(doc: unknown, format: DocumentFormat, rootId?: s
   if (!root) throw new Error('This document is empty.');
   const rows = extractRows(doc, root);
   const schema = inferSchema(rows);
-  return { format, roots, root, rows, schema, fingerprint: `${root.id}|${schemaFingerprint(schema)}` };
+  return {
+    format,
+    roots,
+    root,
+    rows,
+    schema,
+    fingerprint: `${root.id}|${schemaFingerprint(schema)}`,
+  };
 }
 
 export function processText(text: string, rootId?: string): { doc: unknown; dataset: Dataset } {

@@ -6,3 +6,6 @@ CHANGELOG.md
 playwright-report
 test-results
 dev-dist
+.github/workflows/codeql-analysis.yml
+.vscode
+CODE_OF_CONDUCT.md

@@ -17,7 +17,12 @@ export function Toast({ toast, onClose }: { toast: ToastMessage | null; onClose:
 
   if (!toast) return null;
   return (
-    <div className={`app-toast is-${toast.tone ?? 'info'}`} role="status" aria-live="polite" key={toast.id}>
+    <div
+      className={`app-toast is-${toast.tone ?? 'info'}`}
+      role="status"
+      aria-live="polite"
+      key={toast.id}
+    >
       <span>{toast.text}</span>
       {toast.action && (
         <button

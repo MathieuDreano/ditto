@@ -2,7 +2,16 @@ import { useState, type FormEvent } from 'react';
 import { formatBytes } from '../data';
 import { SAMPLES, type SampleId } from '../samples';
 import type { RecentEntry } from '../storage';
-import { ClipboardIcon, ClockIcon, CloseIcon, FileIcon, LinkIcon, LockIcon, SparkIcon, UploadIcon } from './icons';
+import {
+  ClipboardIcon,
+  ClockIcon,
+  CloseIcon,
+  FileIcon,
+  LinkIcon,
+  LockIcon,
+  SparkIcon,
+  UploadIcon,
+} from './icons';
 
 export interface LandingProps {
   recents: RecentEntry[];
@@ -14,7 +23,9 @@ export interface LandingProps {
   onForget: (entry: RecentEntry) => void;
 }
 
-const isMac = typeof navigator !== 'undefined' && /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent);
+const isMac =
+  typeof navigator !== 'undefined' &&
+  /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent);
 const MOD = isMac ? '⌘' : 'Ctrl';
 
 function timeAgo(time: number): string {
@@ -34,9 +45,22 @@ function timeAgo(time: number): string {
   return 'just now';
 }
 
-const KIND_ICON = { file: FileIcon, paste: ClipboardIcon, url: LinkIcon, sample: SparkIcon } as const;
+const KIND_ICON = {
+  file: FileIcon,
+  paste: ClipboardIcon,
+  url: LinkIcon,
+  sample: SparkIcon,
+} as const;
 
-export function Landing({ recents, onChooseFile, onPaste, onUrl, onSample, onRecent, onForget }: LandingProps) {
+export function Landing({
+  recents,
+  onChooseFile,
+  onPaste,
+  onUrl,
+  onSample,
+  onRecent,
+  onForget,
+}: LandingProps) {
   const [pasting, setPasting] = useState(false);
   const [text, setText] = useState('');
   const [url, setUrl] = useState('');
@@ -54,8 +78,8 @@ export function Landing({ recents, onChooseFile, onPaste, onUrl, onSample, onRec
           Make sense of any <span>JSON list</span>.
         </h1>
         <p>
-          Open an export, a log or an API response. Keep only the fields you care about, split arrays into rows, group,
-          filter and compare — without writing a single query.
+          Open an export, a log or an API response. Keep only the fields you care about, split
+          arrays into rows, group, filter and compare — without writing a single query.
         </p>
       </section>
 
@@ -84,7 +108,11 @@ export function Landing({ recents, onChooseFile, onPaste, onUrl, onSample, onRec
                 aria-label="JSON to explore"
               />
               <div className="app-paste-actions">
-                <button type="button" className="app-button is-quiet" onClick={() => setPasting(false)}>
+                <button
+                  type="button"
+                  className="app-button is-quiet"
+                  onClick={() => setPasting(false)}
+                >
                   Cancel
                 </button>
                 <button type="submit" className="app-button is-primary" disabled={!text.trim()}>
@@ -157,7 +185,12 @@ export function Landing({ recents, onChooseFile, onPaste, onUrl, onSample, onRec
         </h2>
         <div className="app-samples">
           {SAMPLES.map((sample) => (
-            <button key={sample.id} type="button" className="app-sample" onClick={() => onSample(sample.id)}>
+            <button
+              key={sample.id}
+              type="button"
+              className="app-sample"
+              onClick={() => onSample(sample.id)}
+            >
               <strong>{sample.name}</strong>
               <span>{sample.description}</span>
               <small>{sample.rows}</small>
@@ -185,7 +218,8 @@ export function Landing({ recents, onChooseFile, onPaste, onUrl, onSample, onRec
       </section>
 
       <footer className="app-privacy">
-        <LockIcon /> Your data never leaves your browser. Files are read locally; nothing is uploaded.
+        <LockIcon /> Your data never leaves your browser. Files are read locally; nothing is
+        uploaded.
       </footer>
     </div>
   );

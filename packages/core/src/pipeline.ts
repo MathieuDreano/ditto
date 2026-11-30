@@ -8,7 +8,15 @@ import {
   type Bindings,
   type Path,
 } from './path';
-import { compareValues, isEmpty, isPlainObject, isPrimitive, toText, valueKey, type JsonRow } from './value';
+import {
+  compareValues,
+  isEmpty,
+  isPlainObject,
+  isPrimitive,
+  toText,
+  valueKey,
+  type JsonRow,
+} from './value';
 import type { AggregateFn, ColumnSpec, Filter, SortSpec, ViewState } from './view';
 import { orderedColumns } from './view';
 
@@ -73,11 +81,19 @@ export function unwindRows(rows: readonly ViewRow[], unwind: readonly Path[]): V
         );
       }
       if (entries.length === 0) {
-        next.push({ ...row, id: `${row.id}.-`, bindings: { ...row.bindings, [id]: { value: undefined, index: -1 } } });
+        next.push({
+          ...row,
+          id: `${row.id}.-`,
+          bindings: { ...row.bindings, [id]: { value: undefined, index: -1 } },
+        });
         continue;
       }
       for (const [binding, suffix] of entries) {
-        next.push({ ...row, id: `${row.id}.${suffix}`, bindings: { ...row.bindings, [id]: binding } });
+        next.push({
+          ...row,
+          id: `${row.id}.${suffix}`,
+          bindings: { ...row.bindings, [id]: binding },
+        });
       }
     }
     current = next;
@@ -94,7 +110,8 @@ function candidates(values: readonly unknown[]): unknown[] {
   const out: unknown[] = [];
   for (const value of values) {
     out.push(value);
-    if (Array.isArray(value)) for (const element of value) if (isPrimitive(element)) out.push(element);
+    if (Array.isArray(value))
+      for (const element of value) if (isPrimitive(element)) out.push(element);
   }
   return out;
 }
@@ -120,8 +137,9 @@ function compileFilter(filter: Filter): Predicate | null {
   if (filter.disabled) return null;
   const path = filter.path;
   const read = (row: ViewRow) => cellValues(row, path);
-  const values = () => (filter.values ?? (filter.value !== undefined ? [filter.value] : []));
-  const textOf = (value: unknown) => (filter.caseSensitive ? toText(value) : toText(value).toLowerCase());
+  const values = () => filter.values ?? (filter.value !== undefined ? [filter.value] : []);
+  const textOf = (value: unknown) =>
+    filter.caseSensitive ? toText(value) : toText(value).toLowerCase();
   const needle = filter.caseSensitive ? toText(filter.value) : toText(filter.value).toLowerCase();
   const anyCandidate = (row: ViewRow, test: (value: unknown) => boolean) => {
     const { values: found, multi } = read(row);
@@ -161,7 +179,8 @@ function compileFilter(filter: Filter): Predicate | null {
       } catch {
         return null;
       }
-      return (row) => anyCandidate(row, (value) => value !== undefined && regex.test(toText(value)));
+      return (row) =>
+        anyCandidate(row, (value) => value !== undefined && regex.test(toText(value)));
     }
     case 'gt':
     case 'gte':
@@ -180,7 +199,9 @@ function compileFilter(filter: Filter): Predicate | null {
       return (row) =>
         anyCandidate(
           row,
-          (value) => (!hasMin || compare(value, filter.min) >= 0) && (!hasMax || compare(value, filter.max) <= 0),
+          (value) =>
+            (!hasMin || compare(value, filter.min) >= 0) &&
+            (!hasMax || compare(value, filter.max) <= 0),
         );
     }
     case 'exists':
@@ -255,7 +276,11 @@ export interface FilterOptions {
   ignoreSearch?: boolean;
 }
 
-export function filterRows(rows: readonly ViewRow[], view: ViewState, options: FilterOptions = {}): ViewRow[] {
+export function filterRows(
+  rows: readonly ViewRow[],
+  view: ViewState,
+  options: FilterOptions = {},
+): ViewRow[] {
   const predicates: Predicate[] = [];
   for (const filter of view.filters) {
     if (options.exceptPath && samePath(filter.path, options.exceptPath)) continue;
@@ -334,7 +359,13 @@ export function groupRows(
     const key = valueKey(isEmpty(value) ? undefined : value);
     let node = buckets.get(key);
     if (!node) {
-      node = { id: `${parentId}/${key}`, path: [...path], value: isEmpty(value) ? undefined : value, depth, rows: [] };
+      node = {
+        id: `${parentId}/${key}`,
+        path: [...path],
+        value: isEmpty(value) ? undefined : value,
+        depth,
+        rows: [],
+      };
       buckets.set(key, node);
     }
     node.rows.push(row);
@@ -348,7 +379,8 @@ export function groupRows(
     return dir === 'desc' ? -c : c;
   });
   if (depth + 1 < groupBy.length) {
-    for (const group of groups) group.children = groupRows(group.rows, groupBy, sort, depth + 1, group.id);
+    for (const group of groups)
+      group.children = groupRows(group.rows, groupBy, sort, depth + 1, group.id);
   }
   return groups;
 }
@@ -451,7 +483,8 @@ export function facetValues(rows: readonly ViewRow[], path: Path, limit = 500): 
     const list = multi ? values : values.length ? values : [undefined];
     const seen = new Set<string>();
     for (const value of list) {
-      const items = Array.isArray(value) && value.length > 0 && value.every(isPrimitive) ? value : [value];
+      const items =
+        Array.isArray(value) && value.length > 0 && value.every(isPrimitive) ? value : [value];
       for (const item of items) {
         const normalized = isEmpty(item) ? undefined : item;
         const key = valueKey(normalized);
@@ -469,7 +502,10 @@ export function facetValues(rows: readonly ViewRow[], path: Path, limit = 500): 
 }
 
 /** Numeric range of a column, if it holds numbers. */
-export function numericRange(rows: readonly ViewRow[], path: Path): { min: number; max: number } | undefined {
+export function numericRange(
+  rows: readonly ViewRow[],
+  path: Path,
+): { min: number; max: number } | undefined {
   let min = Infinity;
   let max = -Infinity;
   for (const row of rows) {
@@ -500,7 +536,10 @@ export interface PipelineResult {
 }
 
 /** Columns left once `hideEmpty` / `hideConstant` are applied on the current rows. */
-export function visibleColumns(view: ViewState, rows: readonly ViewRow[]): { columns: ColumnSpec[]; autoHidden: string[] } {
+export function visibleColumns(
+  view: ViewState,
+  rows: readonly ViewRow[],
+): { columns: ColumnSpec[]; autoHidden: string[] } {
   const ordered = orderedColumns(view);
   const { hideEmpty, hideConstant } = view.options;
   if (!hideEmpty && !hideConstant) return { columns: ordered, autoHidden: [] };

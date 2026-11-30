@@ -1,4 +1,13 @@
-import { EACH, EACH_VALUE, commonPrefixLength, formatPath, isAncestor, parsePath, samePath, type Path } from './path';
+import {
+  EACH,
+  EACH_VALUE,
+  commonPrefixLength,
+  formatPath,
+  isAncestor,
+  parsePath,
+  samePath,
+  type Path,
+} from './path';
 import { canExpand, fieldChildren, findField, type Schema, type SchemaHint } from './schema';
 import { isPlainObject } from './value';
 
@@ -105,7 +114,10 @@ export function emptyView(): ViewState {
   };
 }
 
-export function column(path: Path, extra: Partial<Omit<ColumnSpec, 'id' | 'path'>> = {}): ColumnSpec {
+export function column(
+  path: Path,
+  extra: Partial<Omit<ColumnSpec, 'id' | 'path'>> = {},
+): ColumnSpec {
   return { id: formatPath(path), path: [...path], ...extra };
 }
 
@@ -116,9 +128,7 @@ export function createView(schema: Schema, options: { maxColumns?: number } = {}
   const chosen =
     fields.length <= maxColumns
       ? fields
-      : fields
-          .filter((field) => field.rowsNonEmpty > 0)
-          .slice(0, maxColumns);
+      : fields.filter((field) => field.rowsNonEmpty > 0).slice(0, maxColumns);
   return { ...emptyView(), columns: chosen.map((field) => column(field.path)) };
 }
 
@@ -152,7 +162,8 @@ function toPath(value: unknown): string[] | null {
       return null;
     }
   }
-  if (Array.isArray(value) && value.every((segment) => typeof segment === 'string')) return [...value];
+  if (Array.isArray(value) && value.every((segment) => typeof segment === 'string'))
+    return [...value];
   return null;
 }
 
@@ -328,7 +339,8 @@ export function expandColumn(view: ViewState, path: Path, schema: Schema): ViewS
 /** Merges every column under `prefix` back into a single column. */
 export function collapseGroup(view: ViewState, prefix: Path): ViewState {
   const target = [...prefix];
-  while (target.length > 1 && (target.at(-1) === EACH || target.at(-1) === EACH_VALUE)) target.pop();
+  while (target.length > 1 && (target.at(-1) === EACH || target.at(-1) === EACH_VALUE))
+    target.pop();
   const indexes: number[] = [];
   view.columns.forEach((spec, i) => {
     if (isAncestor(target, spec.path)) indexes.push(i);
@@ -338,7 +350,9 @@ export function collapseGroup(view: ViewState, prefix: Path): ViewState {
   const removed = new Set(indexes);
   const pinned = view.columns[first]?.pinned;
   const columns = view.columns.filter((spec, i) => !removed.has(i) && !samePath(spec.path, target));
-  const insertAt = view.columns.slice(0, first).filter((spec) => !samePath(spec.path, target)).length;
+  const insertAt = view.columns
+    .slice(0, first)
+    .filter((spec) => !samePath(spec.path, target)).length;
   columns.splice(insertAt, 0, column(target, pinned ? { pinned } : {}));
   return { ...view, columns };
 }
@@ -356,7 +370,9 @@ export function moveColumn(view: ViewState, id: string, toIndex: number): ViewSt
 export function moveGroup(view: ViewState, prefix: Path, toIndex: number): ViewState {
   const block = view.columns.filter((spec) => isAncestor(prefix, spec.path));
   if (block.length === 0) return view;
-  const before = view.columns.slice(0, toIndex).filter((spec) => !isAncestor(prefix, spec.path)).length;
+  const before = view.columns
+    .slice(0, toIndex)
+    .filter((spec) => !isAncestor(prefix, spec.path)).length;
   const rest = view.columns.filter((spec) => !isAncestor(prefix, spec.path));
   rest.splice(before, 0, ...block);
   return { ...view, columns: rest };
@@ -392,7 +408,10 @@ export const setColumnDisplay = (view: ViewState, id: string, display: DisplayMo
 
 /** Columns in display order: pinned first. */
 export function orderedColumns(view: ViewState): ColumnSpec[] {
-  return [...view.columns.filter((spec) => spec.pinned), ...view.columns.filter((spec) => !spec.pinned)];
+  return [
+    ...view.columns.filter((spec) => spec.pinned),
+    ...view.columns.filter((spec) => !spec.pinned),
+  ];
 }
 
 /* ------------------------------------------------------------------ */
@@ -430,13 +449,23 @@ function nextFilterId(view: ViewState): string {
   return `f${max + 1}`;
 }
 
-export function addFilter(view: ViewState, filter: Omit<Filter, 'id'> & { id?: string }): ViewState {
+export function addFilter(
+  view: ViewState,
+  filter: Omit<Filter, 'id'> & { id?: string },
+): ViewState {
   const id = filter.id ?? nextFilterId(view);
   return { ...view, filters: [...view.filters, { ...filter, path: [...filter.path], id }] };
 }
 
-export function updateFilter(view: ViewState, id: string, patch: Partial<Omit<Filter, 'id'>>): ViewState {
-  return { ...view, filters: view.filters.map((filter) => (filter.id === id ? { ...filter, ...patch } : filter)) };
+export function updateFilter(
+  view: ViewState,
+  id: string,
+  patch: Partial<Omit<Filter, 'id'>>,
+): ViewState {
+  return {
+    ...view,
+    filters: view.filters.map((filter) => (filter.id === id ? { ...filter, ...patch } : filter)),
+  };
 }
 
 export function removeFilter(view: ViewState, id: string): ViewState {
@@ -470,7 +499,9 @@ export function toggleGroupBy(view: ViewState, path: Path): ViewState {
   const exists = view.groupBy.some((entry) => samePath(entry, path));
   return {
     ...view,
-    groupBy: exists ? view.groupBy.filter((entry) => !samePath(entry, path)) : [...view.groupBy, [...path]],
+    groupBy: exists
+      ? view.groupBy.filter((entry) => !samePath(entry, path))
+      : [...view.groupBy, [...path]],
   };
 }
 

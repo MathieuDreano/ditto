@@ -1,4 +1,12 @@
-import { EACH, EACH_VALUE, findField, isPlainObject, type FieldNode, type JsonRow, type Schema } from '@mdreano/ditto-core';
+import {
+  EACH,
+  EACH_VALUE,
+  findField,
+  isPlainObject,
+  type FieldNode,
+  type JsonRow,
+  type Schema,
+} from '@mdreano/ditto-core';
 import type { ColumnSpec } from '@mdreano/ditto-core';
 
 export function cx(...names: Array<string | false | null | undefined>): string {
@@ -28,7 +36,8 @@ export function defaultWidth(field: FieldNode | undefined, label: string): numbe
   let content: number;
   if (field.kind === 'object' || field.kind === 'map') content = 200;
   else if (field.kind === 'array') content = field.item?.kind === 'primitive' ? 200 : 140;
-  else if (field.primaryType === 'number') content = Math.max(60, String(field.max ?? 0).length * CHAR + 24);
+  else if (field.primaryType === 'number')
+    content = Math.max(60, String(field.max ?? 0).length * CHAR + 24);
   else if (field.primaryType === 'boolean') content = 70;
   else if (field.format === 'datetime') content = 190;
   else if (field.format === 'date') content = 110;
@@ -106,7 +115,17 @@ export function percent(part: number, total: number): string {
 
 /** A zero-size rectangle at a pointer position, used to anchor context menus. */
 export function pointRect(x: number, y: number): DOMRect {
-  return { left: x, right: x, top: y, bottom: y, x, y, width: 0, height: 0, toJSON: () => ({}) } as DOMRect;
+  return {
+    left: x,
+    right: x,
+    top: y,
+    bottom: y,
+    x,
+    y,
+    width: 0,
+    height: 0,
+    toJSON: () => ({}),
+  } as DOMRect;
 }
 
 export function isTextInput(target: EventTarget | null): boolean {

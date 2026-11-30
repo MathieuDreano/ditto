@@ -146,7 +146,10 @@ function trackLength(acc: Acc, length: number) {
 
 function hashText(text: string): number {
   if (text.length <= 4096) return hashString(text, 0x5157);
-  return mixHash(hashString(text.slice(0, 2048)), mixHash(hashString(text.slice(-2048)), text.length));
+  return mixHash(
+    hashString(text.slice(0, 2048)),
+    mixHash(hashString(text.slice(-2048)), text.length),
+  );
 }
 
 function visit(acc: Acc, value: unknown, row: number, ctx: Ctx): number {
@@ -280,9 +283,9 @@ function mergeAcc(target: Acc, source: Acc, ctx: Ctx) {
 }
 
 const ISO_639_1 = new Set(
-  (
-    'aa ab ae af ak am an ar as av ay az ba be bg bh bi bm bn bo br bs ca ce ch co cr cs cu cv cy da de dv dz ee el en eo es et eu fa ff fi fj fo fr fy ga gd gl gn gu gv ha he hi ho hr ht hu hy hz ia id ie ig ii ik io is it iu ja jv ka kg ki kj kk kl km kn ko kr ks ku kv kw ky la lb lg li ln lo lt lu lv mg mh mi mk ml mn mr ms mt my na nb nd ne ng nl nn no nr nv ny oc oj om or os pa pi pl ps pt qu rm rn ro ru rw sa sc sd se sg si sk sl sm sn so sq sr ss st su sv sw ta te tg th ti tk tl tn to tr ts tt tw ty ug uk ur uz ve vi vo wa wo xh yi yo za zh zu'
-  ).split(' '),
+  'aa ab ae af ak am an ar as av ay az ba be bg bh bi bm bn bo br bs ca ce ch co cr cs cu cv cy da de dv dz ee el en eo es et eu fa ff fi fj fo fr fy ga gd gl gn gu gv ha he hi ho hr ht hu hy hz ia id ie ig ii ik io is it iu ja jv ka kg ki kj kk kl km kn ko kr ks ku kv kw ky la lb lg li ln lo lt lu lv mg mh mi mk ml mn mr ms mt my na nb nd ne ng nl nn no nr nv ny oc oj om or os pa pi pl ps pt qu rm rn ro ru rw sa sc sd se sg si sk sl sm sn so sq sr ss st su sv sw ta te tg th ti tk tl tn to tr ts tt tw ty ug uk ur uz ve vi vo wa wo xh yi yo za zh zu'.split(
+    ' ',
+  ),
 );
 const LOCALE = /^([a-z]{2})(?:[-_](?:[A-Za-z]{2,4}|\d{3}))?$/;
 const ID_LIKE = [
@@ -389,7 +392,8 @@ function finalize(acc: Acc, path: string[], ctx: Ctx, parentRows: number): Field
   let format: StringFormat | undefined;
   if (acc.formatSamples > 0) {
     for (const [candidate, count] of acc.formats) {
-      if (candidate !== 'none' && count / acc.formatSamples >= 0.9) format = candidate as StringFormat;
+      if (candidate !== 'none' && count / acc.formatSamples >= 0.9)
+        format = candidate as StringFormat;
     }
   }
 
@@ -521,7 +525,9 @@ export function findField(schema: Schema, path: Path): FieldNode | undefined {
 export function fieldChildren(node: FieldNode, maxMapKeys = 25): FieldNode[] {
   if (node.kind === 'map' && node.item && node.mapKeys) {
     const item = node.item;
-    return node.mapKeys.slice(0, maxMapKeys).map(({ key }) => rebaseField(item, [...node.path, key]));
+    return node.mapKeys
+      .slice(0, maxMapKeys)
+      .map(({ key }) => rebaseField(item, [...node.path, key]));
   }
   if (node.children.length > 0) return node.children;
   if (node.item && node.item.key === EACH) {

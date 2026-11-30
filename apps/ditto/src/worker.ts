@@ -48,7 +48,9 @@ async function readText(
     }),
   );
   if (gzip) {
-    source = source.pipeThrough(new DecompressionStream('gzip') as unknown as TransformStream<Uint8Array, Uint8Array>);
+    source = source.pipeThrough(
+      new DecompressionStream('gzip') as unknown as TransformStream<Uint8Array, Uint8Array>,
+    );
   }
   const reader = source.getReader();
   const decoder = new TextDecoder();
@@ -89,7 +91,8 @@ async function fetchText(id: number, url: string): Promise<{ text: string; bytes
       'The URL could not be loaded. The server may not allow other websites to read it (CORS), or it is unreachable. Download the file and open it instead.',
     );
   }
-  if (!response.ok) throw new Error(`The server answered ${response.status} ${response.statusText}`.trim() + '.');
+  if (!response.ok)
+    throw new Error(`The server answered ${response.status} ${response.statusText}`.trim() + '.');
   const length = Number(response.headers.get('content-length')) || undefined;
   if (!response.body) {
     const text = await response.text();
@@ -110,8 +113,17 @@ async function handle(request: WorkerRequest): Promise<void> {
   switch (request.type) {
     case 'blob': {
       const gzip = await isGzip(request.blob);
-      const text = await readText(request.blob.stream(), gzip, progressReporter(id, request.blob.size));
-      post({ id, type: 'ok', dataset: fromText(id, text, request.rootId), bytes: request.blob.size });
+      const text = await readText(
+        request.blob.stream(),
+        gzip,
+        progressReporter(id, request.blob.size),
+      );
+      post({
+        id,
+        type: 'ok',
+        dataset: fromText(id, text, request.rootId),
+        bytes: request.blob.size,
+      });
       return;
     }
     case 'url': {
@@ -123,18 +135,28 @@ async function handle(request: WorkerRequest): Promise<void> {
       post({ id, type: 'progress', phase: 'parsing' });
       current = generateSample(request.sample);
       post({ id, type: 'progress', phase: 'analyzing' });
-      post({ id, type: 'ok', dataset: processDocument(current.doc, current.format, request.rootId) });
+      post({
+        id,
+        type: 'ok',
+        dataset: processDocument(current.doc, current.format, request.rootId),
+      });
       return;
     }
     case 'root': {
       if (!current) throw new Error('No document is loaded.');
       post({ id, type: 'progress', phase: 'analyzing' });
-      post({ id, type: 'ok', dataset: processDocument(current.doc, current.format, request.rootId) });
+      post({
+        id,
+        type: 'ok',
+        dataset: processDocument(current.doc, current.format, request.rootId),
+      });
       return;
     }
   }
 }
 
 scope.addEventListener('message', (event: MessageEvent<WorkerRequest>) => {
-  handle(event.data).catch((error: unknown) => post({ id: event.data.id, type: 'error', error: toLoadError(error) }));
+  handle(event.data).catch((error: unknown) =>
+    post({ id: event.data.id, type: 'error', error: toLoadError(error) }),
+  );
 });

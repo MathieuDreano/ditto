@@ -14,11 +14,28 @@ import {
   type FieldNode,
   type ViewState,
 } from '@mdreano/ditto-core';
-import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { PortalContext, useDittoContext } from '../context';
 import { pathLabel } from '../describe';
-import { ArrowDown, ArrowUp, Eye, EyeOff, Filter, Group, Split, Command as CommandIcon } from '../icons';
+import {
+  ArrowDown,
+  ArrowUp,
+  Eye,
+  EyeOff,
+  Filter,
+  Group,
+  Split,
+  Command as CommandIcon,
+} from '../icons';
 import { cx, fuzzyScore, pointRect } from '../utils';
 import type { DittoController } from '../useDitto';
 import { TypeBadge } from './TypeBadge';
@@ -40,20 +57,76 @@ function globalCommands(d: DittoController): PaletteCommand[] {
   const v = d.view;
   const update = (fn: (view: ViewState) => ViewState) => () => d.setView(fn);
   const list: Array<PaletteCommand | false> = [
-    { id: 'fields', label: d.panels.fields ? 'Hide fields panel' : 'Show fields panel', run: () => d.setPanels({ fields: !d.panels.fields }) },
-    { id: 'inspector', label: d.panels.inspector ? 'Hide inspector' : 'Show inspector', run: () => d.setPanels({ inspector: !d.panels.inspector }) },
-    (v.filters.length > 0 || !!v.search) && { id: 'clear-filters', label: 'Clear filters and search', run: update(clearFilters) },
-    v.groupBy.length > 0 && { id: 'ungroup', label: 'Remove grouping', run: update((view) => ({ ...view, groupBy: [] })) },
-    v.groupBy.length > 0 && { id: 'expand-groups', label: 'Expand all groups', run: () => d.setAllGroups(true) },
-    v.groupBy.length > 0 && { id: 'collapse-groups', label: 'Collapse all groups', run: () => d.setAllGroups(false) },
-    v.unwind.length > 0 && { id: 'unsplit', label: 'Merge split rows back', run: update((view) => ({ ...view, unwind: [] })) },
-    v.sort.length > 0 && { id: 'unsort', label: 'Remove sorting', run: update((view) => setSort(view, [])) },
-    { id: 'hide-empty', label: `${v.options.hideEmpty ? 'Show' : 'Hide'} empty columns`, run: update((view) => setOption(view, 'hideEmpty', !view.options.hideEmpty)) },
-    { id: 'hide-constant', label: `${v.options.hideConstant ? 'Show' : 'Hide'} constant columns`, run: update((view) => setOption(view, 'hideConstant', !view.options.hideConstant)) },
-    { id: 'ditto-marks', label: `${v.options.dittoMarks ? 'Disable' : 'Enable'} ditto marks (〃)`, run: update((view) => setOption(view, 'dittoMarks', !view.options.dittoMarks)) },
-    { id: 'density-compact', label: 'Density: compact', run: update((view) => setOption(view, 'density', 'compact')) },
-    { id: 'density-normal', label: 'Density: normal', run: update((view) => setOption(view, 'density', 'normal')) },
-    { id: 'density-comfortable', label: 'Density: comfortable', run: update((view) => setOption(view, 'density', 'comfortable')) },
+    {
+      id: 'fields',
+      label: d.panels.fields ? 'Hide fields panel' : 'Show fields panel',
+      run: () => d.setPanels({ fields: !d.panels.fields }),
+    },
+    {
+      id: 'inspector',
+      label: d.panels.inspector ? 'Hide inspector' : 'Show inspector',
+      run: () => d.setPanels({ inspector: !d.panels.inspector }),
+    },
+    (v.filters.length > 0 || !!v.search) && {
+      id: 'clear-filters',
+      label: 'Clear filters and search',
+      run: update(clearFilters),
+    },
+    v.groupBy.length > 0 && {
+      id: 'ungroup',
+      label: 'Remove grouping',
+      run: update((view) => ({ ...view, groupBy: [] })),
+    },
+    v.groupBy.length > 0 && {
+      id: 'expand-groups',
+      label: 'Expand all groups',
+      run: () => d.setAllGroups(true),
+    },
+    v.groupBy.length > 0 && {
+      id: 'collapse-groups',
+      label: 'Collapse all groups',
+      run: () => d.setAllGroups(false),
+    },
+    v.unwind.length > 0 && {
+      id: 'unsplit',
+      label: 'Merge split rows back',
+      run: update((view) => ({ ...view, unwind: [] })),
+    },
+    v.sort.length > 0 && {
+      id: 'unsort',
+      label: 'Remove sorting',
+      run: update((view) => setSort(view, [])),
+    },
+    {
+      id: 'hide-empty',
+      label: `${v.options.hideEmpty ? 'Show' : 'Hide'} empty columns`,
+      run: update((view) => setOption(view, 'hideEmpty', !view.options.hideEmpty)),
+    },
+    {
+      id: 'hide-constant',
+      label: `${v.options.hideConstant ? 'Show' : 'Hide'} constant columns`,
+      run: update((view) => setOption(view, 'hideConstant', !view.options.hideConstant)),
+    },
+    {
+      id: 'ditto-marks',
+      label: `${v.options.dittoMarks ? 'Disable' : 'Enable'} ditto marks (〃)`,
+      run: update((view) => setOption(view, 'dittoMarks', !view.options.dittoMarks)),
+    },
+    {
+      id: 'density-compact',
+      label: 'Density: compact',
+      run: update((view) => setOption(view, 'density', 'compact')),
+    },
+    {
+      id: 'density-normal',
+      label: 'Density: normal',
+      run: update((view) => setOption(view, 'density', 'normal')),
+    },
+    {
+      id: 'density-comfortable',
+      label: 'Density: comfortable',
+      run: update((view) => setOption(view, 'density', 'comfortable')),
+    },
     d.canUndo && { id: 'undo', label: 'Undo', hint: '⌘Z', run: () => d.undo() },
     d.canRedo && { id: 'redo', label: 'Redo', hint: '⌘⇧Z', run: () => d.redo() },
     { id: 'reset', label: 'Reset view', run: () => d.resetView() },
@@ -69,13 +142,35 @@ function fieldCommands(d: DittoController, field: FieldNode): PaletteCommand[] {
   const shown = hasColumn(view, path);
   const list: Array<PaletteCommand | false> = [
     shown
-      ? { id: `hide:${field.id}`, label: `Hide ${name}`, icon: <EyeOff size={14} />, run: () => d.setView((v) => hideColumn(v, path)) }
-      : { id: `show:${field.id}`, label: `Show ${name}`, icon: <Eye size={14} />, run: () => d.setView((v) => showColumn(v, path)) },
-    { id: `only:${field.id}`, label: `Show only ${name}`, icon: <Eye size={14} />, run: () => d.setView((v) => showOnly(v, [path])) },
-    { id: `filter:${field.id}`, label: `Filter ${name}…`, icon: <Filter size={14} />, run: (c, anchor) => c.openFilterEditor(path, anchor) },
+      ? {
+          id: `hide:${field.id}`,
+          label: `Hide ${name}`,
+          icon: <EyeOff size={14} />,
+          run: () => d.setView((v) => hideColumn(v, path)),
+        }
+      : {
+          id: `show:${field.id}`,
+          label: `Show ${name}`,
+          icon: <Eye size={14} />,
+          run: () => d.setView((v) => showColumn(v, path)),
+        },
+    {
+      id: `only:${field.id}`,
+      label: `Show only ${name}`,
+      icon: <Eye size={14} />,
+      run: () => d.setView((v) => showOnly(v, [path])),
+    },
+    {
+      id: `filter:${field.id}`,
+      label: `Filter ${name}…`,
+      icon: <Filter size={14} />,
+      run: (c, anchor) => c.openFilterEditor(path, anchor),
+    },
     field.kind === 'primitive' && {
       id: `group:${field.id}`,
-      label: view.groupBy.some((p) => formatPath(p) === field.id) ? `Stop grouping by ${name}` : `Group by ${name}`,
+      label: view.groupBy.some((p) => formatPath(p) === field.id)
+        ? `Stop grouping by ${name}`
+        : `Group by ${name}`,
       icon: <Group size={14} />,
       run: () => d.setView((v) => toggleGroupBy(v, path)),
     },
@@ -85,10 +180,22 @@ function fieldCommands(d: DittoController, field: FieldNode): PaletteCommand[] {
       icon: <Split size={14} />,
       run: () => d.setView((v) => toggleUnwind(v, path)),
     },
-    field.kind === 'primitive' && { id: `asc:${field.id}`, label: `Sort by ${name} ascending`, icon: <ArrowUp size={14} />, run: () => d.setView((v) => setSort(v, [{ path, dir: 'asc' }])) },
-    field.kind === 'primitive' && { id: `desc:${field.id}`, label: `Sort by ${name} descending`, icon: <ArrowDown size={14} />, run: () => d.setView((v) => setSort(v, [{ path, dir: 'desc' }])) },
+    field.kind === 'primitive' && {
+      id: `asc:${field.id}`,
+      label: `Sort by ${name} ascending`,
+      icon: <ArrowUp size={14} />,
+      run: () => d.setView((v) => setSort(v, [{ path, dir: 'asc' }])),
+    },
+    field.kind === 'primitive' && {
+      id: `desc:${field.id}`,
+      label: `Sort by ${name} descending`,
+      icon: <ArrowDown size={14} />,
+      run: () => d.setView((v) => setSort(v, [{ path, dir: 'desc' }])),
+    },
   ];
-  return list.filter((item): item is PaletteCommand => !!item).map((item) => ({ ...item, keywords, field }));
+  return list
+    .filter((item): item is PaletteCommand => !!item)
+    .map((item) => ({ ...item, keywords, field }));
 }
 
 /** ⌘K: search any field and act on it, or run a view command. */
@@ -115,7 +222,10 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
     return all
       .map((command) => ({
         command,
-        score: Math.max(fuzzyScore(q, command.label), command.keywords ? fuzzyScore(q, command.keywords) - 5 : -1),
+        score: Math.max(
+          fuzzyScore(q, command.label),
+          command.keywords ? fuzzyScore(q, command.keywords) - 5 : -1,
+        ),
       }))
       .filter((item) => item.score >= 0)
       .sort((a, b) => b.score - a.score)
@@ -145,8 +255,17 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
   };
 
   const content = (
-    <div className="dt-palette-backdrop" onPointerDown={(event) => event.target === event.currentTarget && onClose()}>
-      <div ref={dialogRef} className="dt-palette" role="dialog" aria-modal="true" aria-label="Command palette">
+    <div
+      className="dt-palette-backdrop"
+      onPointerDown={(event) => event.target === event.currentTarget && onClose()}
+    >
+      <div
+        ref={dialogRef}
+        className="dt-palette"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Command palette"
+      >
         <div className="dt-palette-input">
           <CommandIcon size={16} />
           <input
@@ -192,7 +311,9 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
               onPointerMove={() => i !== current && setActive(i)}
               onClick={() => run(command)}
             >
-              <span className="dt-palette-icon">{command.field ? <TypeBadge field={command.field} /> : command.icon}</span>
+              <span className="dt-palette-icon">
+                {command.field ? <TypeBadge field={command.field} /> : command.icon}
+              </span>
               <span className="dt-palette-label">{command.label}</span>
               {command.field && <code className="dt-path">{formatPath(command.field.path)}</code>}
               {command.hint && <kbd>{command.hint}</kbd>}
@@ -200,7 +321,11 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
           ))}
           {results.length === 0 && <li className="dt-muted dt-pad">Nothing matches “{query}”.</li>}
         </ul>
-        {!query && <div className="dt-palette-footer dt-muted">Type a field name to show, filter, group, split or sort it.</div>}
+        {!query && (
+          <div className="dt-palette-footer dt-muted">
+            Type a field name to show, filter, group, split or sort it.
+          </div>
+        )}
       </div>
     </div>
   );

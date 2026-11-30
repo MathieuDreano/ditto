@@ -48,11 +48,24 @@ export function FilterEditor() {
   const state = d.filterEditor;
   if (!state) return null;
   return (
-    <FilterEditorPanel key={formatPath(state.path)} path={state.path} anchor={state.anchor} onClose={d.closeFilterEditor} />
+    <FilterEditorPanel
+      key={formatPath(state.path)}
+      path={state.path}
+      anchor={state.anchor}
+      onClose={d.closeFilterEditor}
+    />
   );
 }
 
-function FilterEditorPanel({ path, anchor, onClose }: { path: string[]; anchor: DOMRect; onClose: () => void }) {
+function FilterEditorPanel({
+  path,
+  anchor,
+  onClose,
+}: {
+  path: string[];
+  anchor: DOMRect;
+  onClose: () => void;
+}) {
   const d = useDittoContext();
   const { view, schema, setView } = d;
   const field = findField(schema, path);
@@ -81,7 +94,9 @@ function FilterEditorPanel({ path, anchor, onClose }: { path: string[]; anchor: 
   const upsert = (family: Tab, patch: FilterPatch | null) =>
     setView(
       (v) => {
-        const existing = v.filters.find((filter) => samePath(filter.path, path) && FAMILY[family].includes(filter.op));
+        const existing = v.filters.find(
+          (filter) => samePath(filter.path, path) && FAMILY[family].includes(filter.op),
+        );
         if (!patch) return existing ? removeFilter(v, existing.id) : v;
         if (existing) return updateFilter(v, existing.id, patch);
         return addFilter(v, { ...patch, path });
@@ -90,7 +105,12 @@ function FilterEditorPanel({ path, anchor, onClose }: { path: string[]; anchor: 
     );
 
   return (
-    <Popover anchor={anchor} onClose={onClose} className="dt-filter-editor" label={`Filter ${pathLabel(path)}`}>
+    <Popover
+      anchor={anchor}
+      onClose={onClose}
+      className="dt-filter-editor"
+      label={`Filter ${pathLabel(path)}`}
+    >
       <div className="dt-fe-header">
         <TypeBadge field={field} />
         <div className="dt-menu-titles">
@@ -105,7 +125,11 @@ function FilterEditorPanel({ path, anchor, onClose }: { path: string[]; anchor: 
             type="button"
             role="tab"
             aria-selected={tab === item.value}
-            className={cx('dt-tab', tab === item.value && 'is-on', find(item.value) && 'has-filter')}
+            className={cx(
+              'dt-tab',
+              tab === item.value && 'is-on',
+              find(item.value) && 'has-filter',
+            )}
             onClick={() => setTab(item.value)}
           >
             {item.label}
@@ -113,10 +137,18 @@ function FilterEditorPanel({ path, anchor, onClose }: { path: string[]; anchor: 
         ))}
       </div>
       <div className="dt-fe-body" role="tabpanel">
-        {tab === 'values' && <ValuesTab path={path} rows={base} filter={find('values')} upsert={upsert} />}
-        {tab === 'range' && <RangeTab path={path} rows={base} filter={find('range')} upsert={upsert} />}
+        {tab === 'values' && (
+          <ValuesTab path={path} rows={base} filter={find('values')} upsert={upsert} />
+        )}
+        {tab === 'range' && (
+          <RangeTab path={path} rows={base} filter={find('range')} upsert={upsert} />
+        )}
         {tab === 'text' && (
-          <TextTab filter={find('text')} upsert={upsert} numeric={field?.primaryType === 'number'} />
+          <TextTab
+            filter={find('text')}
+            upsert={upsert}
+            numeric={field?.primaryType === 'number'}
+          />
         )}
         {tab === 'presence' && <PresenceTab filter={find('presence')} upsert={upsert} />}
       </div>
@@ -127,7 +159,12 @@ function FilterEditorPanel({ path, anchor, onClose }: { path: string[]; anchor: 
           type="button"
           className="dt-btn dt-btn-ghost"
           disabled={here.length === 0}
-          onClick={() => setView((v) => ({ ...v, filters: v.filters.filter((filter) => !samePath(filter.path, path)) }))}
+          onClick={() =>
+            setView((v) => ({
+              ...v,
+              filters: v.filters.filter((filter) => !samePath(filter.path, path)),
+            }))
+          }
         >
           Clear
         </button>
@@ -151,13 +188,17 @@ function ValuesTab({ path, rows, filter, upsert }: TabProps & { path: string[]; 
   const current = filter?.values ?? [];
   const selected = new Set(current.map((value) => valueKey(value === null ? undefined : value)));
   const needle = query.trim().toLowerCase();
-  const shown = needle ? facets.filter((facet) => valueLabel(facet.value).toLowerCase().includes(needle)) : facets;
+  const shown = needle
+    ? facets.filter((facet) => valueLabel(facet.value).toLowerCase().includes(needle))
+    : facets;
   const max = facets[0]?.count ?? 1;
 
   const apply = (values: unknown[], op: 'in' | 'notIn' = mode) =>
     upsert('values', values.length ? { op, values } : null);
   const toggle = (key: string, value: unknown) =>
-    apply(selected.has(key) ? current.filter((item) => valueKey(item) !== key) : [...current, value]);
+    apply(
+      selected.has(key) ? current.filter((item) => valueKey(item) !== key) : [...current, value],
+    );
 
   return (
     <div className="dt-fe-values">
@@ -192,18 +233,33 @@ function ValuesTab({ path, rows, filter, upsert }: TabProps & { path: string[]; 
         >
           Check {needle ? 'matching' : 'all'}
         </button>
-        <button type="button" className="dt-link-btn" disabled={!current.length} onClick={() => apply([])}>
+        <button
+          type="button"
+          className="dt-link-btn"
+          disabled={!current.length}
+          onClick={() => apply([])}
+        >
           Uncheck all
         </button>
         <span className="dt-spacer-flex" />
-        <span className="dt-muted">{selected.size ? `${selected.size} checked` : 'none checked = no filter'}</span>
+        <span className="dt-muted">
+          {selected.size ? `${selected.size} checked` : 'none checked = no filter'}
+        </span>
       </div>
       <div className="dt-facets" role="group" aria-label="Values">
         {shown.slice(0, FACETS_SHOWN).map((facet) => (
           <label key={facet.key} className={cx('dt-facet', selected.has(facet.key) && 'is-on')}>
-            <input type="checkbox" checked={selected.has(facet.key)} onChange={() => toggle(facet.key, facet.value)} />
+            <input
+              type="checkbox"
+              checked={selected.has(facet.key)}
+              onChange={() => toggle(facet.key, facet.value)}
+            />
             <span className="dt-facet-label">
-              {facet.value === undefined ? <span className="dt-null">(empty)</span> : <CellValue value={facet.value} />}
+              {facet.value === undefined ? (
+                <span className="dt-null">(empty)</span>
+              ) : (
+                <CellValue value={facet.value} />
+              )}
             </span>
             <button
               type="button"
@@ -223,7 +279,9 @@ function ValuesTab({ path, rows, filter, upsert }: TabProps & { path: string[]; 
         {shown.length === 0 && <div className="dt-muted dt-pad">No value matches “{query}”.</div>}
       </div>
       {(shown.length > FACETS_SHOWN || facets.length >= FACET_LIMIT) && (
-        <div className="dt-hint">Only the most frequent values are listed — search to find others.</div>
+        <div className="dt-hint">
+          Only the most frequent values are listed — search to find others.
+        </div>
       )}
     </div>
   );
@@ -242,7 +300,10 @@ function RangeTab({ path, rows, filter, upsert }: TabProps & { path: string[]; r
   const apply = (nextMin: string, nextMax: string) => {
     const lo = parse(nextMin);
     const hi = parse(nextMax);
-    upsert('range', lo === undefined && hi === undefined ? null : { op: 'between', min: lo, max: hi });
+    upsert(
+      'range',
+      lo === undefined && hi === undefined ? null : { op: 'between', min: lo, max: hi },
+    );
   };
   return (
     <div className="dt-fe-range">
@@ -312,7 +373,10 @@ function TextTab({ filter, upsert, numeric }: TabProps & { numeric: boolean }) {
       }
     }
     const asNumber = Number(nextText);
-    const value = numeric && (nextOp === 'eq' || nextOp === 'neq') && !Number.isNaN(asNumber) ? asNumber : nextText;
+    const value =
+      numeric && (nextOp === 'eq' || nextOp === 'neq') && !Number.isNaN(asNumber)
+        ? asNumber
+        : nextText;
     upsert('text', { op: nextOp, value, caseSensitive: nextCase || undefined });
   };
   return (

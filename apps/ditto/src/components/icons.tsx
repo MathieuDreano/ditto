@@ -4,7 +4,18 @@ type IconProps = SVGProps<SVGSVGElement>;
 
 function Icon({ children, ...props }: IconProps) {
   return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      {...props}
+    >
       {children}
     </svg>
   );
@@ -99,7 +110,13 @@ export function Logo({ size = 22 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
       <rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="var(--app-accent)" />
-      <path d="M7 8.5h10M7 12h10M7 15.5h10" stroke="#fff" strokeOpacity=".45" strokeWidth="1.4" strokeLinecap="round" />
+      <path
+        d="M7 8.5h10M7 12h10M7 15.5h10"
+        stroke="#fff"
+        strokeOpacity=".45"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
       <path d="M9.5 6.5v11" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" />
       <circle cx="14.6" cy="12" r="1.6" fill="#fff" />
     </svg>

@@ -60,7 +60,13 @@ export function ErrorCard({
   }, [error, source]);
 
   return (
-    <div className="app-overlay" role="alertdialog" aria-modal="true" aria-labelledby="app-error-title" onClick={onClose}>
+    <div
+      className="app-overlay"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="app-error-title"
+      onClick={onClose}
+    >
       <div className="app-card app-error" onClick={(event) => event.stopPropagation()}>
         <h2 id="app-error-title">{error.title}</h2>
         <p className="app-error-message">{error.message}</p>
@@ -73,11 +79,17 @@ export function ErrorCard({
         {excerpt && (
           <pre className="app-error-excerpt">
             {excerpt.lines.map((item) => (
-              <div key={item.number} className={item.number === excerpt.line ? 'is-error' : undefined}>
+              <div
+                key={item.number}
+                className={item.number === excerpt.line ? 'is-error' : undefined}
+              >
                 <span className="app-error-lineno">{item.number}</span>
                 {item.text || ' '}
                 {item.number === excerpt.line && excerpt.column !== undefined && (
-                  <div className="app-error-caret" style={{ paddingLeft: `calc(${excerpt.column - 1}ch + 5ch)` }}>
+                  <div
+                    className="app-error-caret"
+                    style={{ paddingLeft: `calc(${excerpt.column - 1}ch + 5ch)` }}
+                  >
                     ^
                   </div>
                 )}

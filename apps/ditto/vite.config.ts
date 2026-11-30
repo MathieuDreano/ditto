@@ -7,7 +7,10 @@ const source = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
 // The app compiles the packages from source: no need to build them first.
 const alias = [
-  { find: /^@mdreano\/ditto-react\/styles\.css$/, replacement: source('../../packages/react/src/styles.css') },
+  {
+    find: /^@mdreano\/ditto-react\/styles\.css$/,
+    replacement: source('../../packages/react/src/styles.css'),
+  },
   { find: /^@mdreano\/ditto-react$/, replacement: source('../../packages/react/src/index.ts') },
   { find: /^@mdreano\/ditto-core$/, replacement: source('../../packages/core/src/index.ts') },
 ];
@@ -27,7 +30,8 @@ export default defineConfig({
       manifest: {
         name: 'Ditto — JSON table explorer',
         short_name: 'Ditto',
-        description: 'Explore any list of JSON objects as a table: pick fields, split arrays, group, filter and compare. Data stays on your device.',
+        description:
+          'Explore any list of JSON objects as a table: pick fields, split arrays, group, filter and compare. Data stays on your device.',
         theme_color: '#2f6feb',
         background_color: '#ffffff',
         display: 'standalone',

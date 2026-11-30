@@ -60,7 +60,9 @@ describe('columns', () => {
     expect(ids(view)[0]).toBe('variants');
     view = pinColumn(view, 'name', true);
     expect(orderedColumns(view).map((c) => c.id)[0]).toBe('name');
-    expect(pinColumn(view, 'name', false).columns.find((c) => c.id === 'name')).not.toHaveProperty('pinned');
+    expect(pinColumn(view, 'name', false).columns.find((c) => c.id === 'name')).not.toHaveProperty(
+      'pinned',
+    );
   });
 });
 
@@ -100,7 +102,10 @@ describe('serialization', () => {
   it('normalizes untrusted input', () => {
     const view = normalizeView({
       columns: ['a.b', { path: 'c', width: 120, pinned: true }, 'a.b', 42],
-      filters: [{ path: 'a', op: 'nope' }, { path: ['a'], op: 'exists' }],
+      filters: [
+        { path: 'a', op: 'nope' },
+        { path: ['a'], op: 'exists' },
+      ],
       sort: [{ path: 'a', dir: 'desc' }],
       options: { hideEmpty: true, density: 'huge' },
     });

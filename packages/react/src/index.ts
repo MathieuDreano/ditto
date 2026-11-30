@@ -1,7 +1,13 @@
 export { DittoTable, DittoLayout, DittoProvider } from './DittoTable';
 export type { DittoTableProps, DittoLayoutProps, DittoTheme } from './DittoTable';
 export { useDitto } from './useDitto';
-export type { DittoController, UseDittoOptions, UpdateOptions, PanelsState, FilterEditorState } from './useDitto';
+export type {
+  DittoController,
+  UseDittoOptions,
+  UpdateOptions,
+  PanelsState,
+  FilterEditorState,
+} from './useDitto';
 export { useDittoContext, DittoContext, PortalContext } from './context';
 
 export { Grid, ROW_HEIGHTS } from './components/Grid';

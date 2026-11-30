@@ -45,7 +45,10 @@ export function stableStringify(value: unknown): string {
   } else {
     const keys = Object.keys(value).sort();
     out = `{${keys
-      .map((key) => `${JSON.stringify(key)}:${stableStringify((value as Record<string, unknown>)[key])}`)
+      .map(
+        (key) =>
+          `${JSON.stringify(key)}:${stableStringify((value as Record<string, unknown>)[key])}`,
+      )
       .join(',')}}`;
   }
   stringifyCache.set(value, out);

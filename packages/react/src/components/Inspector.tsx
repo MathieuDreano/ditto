@@ -83,7 +83,13 @@ export function Inspector({ onClose }: InspectorProps) {
           </>
         )}
         {onClose && (
-          <button type="button" className="dt-icon-btn" title="Close" aria-label="Close inspector" onClick={onClose}>
+          <button
+            type="button"
+            className="dt-icon-btn"
+            title="Close"
+            aria-label="Close inspector"
+            onClick={onClose}
+          >
             <Close />
           </button>
         )}
@@ -117,7 +123,11 @@ export function Inspector({ onClose }: InspectorProps) {
                       className="dt-icon-btn"
                       title={shown ? 'Hide column' : 'Show as a column'}
                       aria-label={shown ? 'Hide column' : 'Show as a column'}
-                      onClick={() => setView((v) => (shown ? hideColumn(v, columnPath) : showColumn(v, columnPath)))}
+                      onClick={() =>
+                        setView((v) =>
+                          shown ? hideColumn(v, columnPath) : showColumn(v, columnPath),
+                        )
+                      }
                     >
                       {shown ? <EyeOff size={13} /> : <Eye size={13} />}
                     </button>
@@ -129,7 +139,14 @@ export function Inspector({ onClose }: InspectorProps) {
                           title="Only rows with this value"
                           aria-label="Filter on this value"
                           onClick={() =>
-                            setView((v) => setValuesFilter(v, columnPath, [isEmpty(value) ? undefined : value], 'in'))
+                            setView((v) =>
+                              setValuesFilter(
+                                v,
+                                columnPath,
+                                [isEmpty(value) ? undefined : value],
+                                'in',
+                              ),
+                            )
                           }
                         >
                           <Filter size={13} />
@@ -154,7 +171,9 @@ export function Inspector({ onClose }: InspectorProps) {
       ) : (
         <div className="dt-panel-empty">
           <p>Click a row to see its full JSON.</p>
-          <p className="dt-muted">From here, any field can become a column, a filter or a grouping.</p>
+          <p className="dt-muted">
+            From here, any field can become a column, a filter or a grouping.
+          </p>
         </div>
       )}
     </aside>

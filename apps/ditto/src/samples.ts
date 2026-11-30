@@ -57,7 +57,8 @@ function random(seed: number) {
     const count = int(min, Math.min(max, items.length));
     const pool = [...items];
     const out: T[] = [];
-    for (let i = 0; i < count; i += 1) out.push(pool.splice(Math.floor(next() * pool.length), 1)[0] as T);
+    for (let i = 0; i < count; i += 1)
+      out.push(pool.splice(Math.floor(next() * pool.length), 1)[0] as T);
     return out;
   };
   const money = (min: number, max: number) => Math.round((min + next() * (max - min)) * 100) / 100;
@@ -70,8 +71,60 @@ const DAY = 86_400_000;
 const START = Date.UTC(2023, 0, 1);
 const END = Date.UTC(2025, 11, 31);
 
-const FIRST = ['Ada', 'Alan', 'Grace', 'Linus', 'Margaret', 'Ken', 'Barbara', 'Dennis', 'Frances', 'Tim', 'Hedy', 'Edsger', 'Radia', 'Guido', 'Katherine', 'John', 'Sophie', 'Yukihiro', 'Anita', 'Bjarne', 'Lea', 'Noor', 'Mateo', 'Inès', 'Kofi'];
-const LAST = ['Lovelace', 'Turing', 'Hopper', 'Torvalds', 'Hamilton', 'Thompson', 'Liskov', 'Ritchie', 'Allen', 'Berners-Lee', 'Lamarr', 'Dijkstra', 'Perlman', 'van Rossum', 'Johnson', 'McCarthy', 'Wilson', 'Matsumoto', 'Borg', 'Stroustrup', 'Martin', 'Haddad', 'García', 'Moreau', 'Mensah'];
+const FIRST = [
+  'Ada',
+  'Alan',
+  'Grace',
+  'Linus',
+  'Margaret',
+  'Ken',
+  'Barbara',
+  'Dennis',
+  'Frances',
+  'Tim',
+  'Hedy',
+  'Edsger',
+  'Radia',
+  'Guido',
+  'Katherine',
+  'John',
+  'Sophie',
+  'Yukihiro',
+  'Anita',
+  'Bjarne',
+  'Lea',
+  'Noor',
+  'Mateo',
+  'Inès',
+  'Kofi',
+];
+const LAST = [
+  'Lovelace',
+  'Turing',
+  'Hopper',
+  'Torvalds',
+  'Hamilton',
+  'Thompson',
+  'Liskov',
+  'Ritchie',
+  'Allen',
+  'Berners-Lee',
+  'Lamarr',
+  'Dijkstra',
+  'Perlman',
+  'van Rossum',
+  'Johnson',
+  'McCarthy',
+  'Wilson',
+  'Matsumoto',
+  'Borg',
+  'Stroustrup',
+  'Martin',
+  'Haddad',
+  'García',
+  'Moreau',
+  'Mensah',
+];
 const COUNTRIES = ['FR', 'DE', 'ES', 'IT', 'BE', 'NL', 'GB', 'US', 'CA', 'PT', 'PL', 'SE'];
 const CITIES: Record<string, string[]> = {
   FR: ['Lille', 'Paris', 'Lyon', 'Nantes'],
@@ -97,37 +150,86 @@ const CATALOG: { path: string[]; items: { en: string; fr: string; de: string; es
   {
     path: ['Sports', 'Running', 'Shoes'],
     items: [
-      { en: 'Trail running shoe', fr: 'Chaussure de trail', de: 'Trailschuh', es: 'Zapatilla de trail' },
-      { en: 'Road running shoe', fr: 'Chaussure de running', de: 'Laufschuh', es: 'Zapatilla de running' },
+      {
+        en: 'Trail running shoe',
+        fr: 'Chaussure de trail',
+        de: 'Trailschuh',
+        es: 'Zapatilla de trail',
+      },
+      {
+        en: 'Road running shoe',
+        fr: 'Chaussure de running',
+        de: 'Laufschuh',
+        es: 'Zapatilla de running',
+      },
     ],
   },
   {
     path: ['Sports', 'Running', 'Clothing'],
     items: [
-      { en: 'Running T-shirt', fr: 'T-shirt de running', de: 'Laufshirt', es: 'Camiseta de running' },
-      { en: 'Windproof jacket', fr: 'Veste coupe-vent', de: 'Windjacke', es: 'Chaqueta cortavientos' },
+      {
+        en: 'Running T-shirt',
+        fr: 'T-shirt de running',
+        de: 'Laufshirt',
+        es: 'Camiseta de running',
+      },
+      {
+        en: 'Windproof jacket',
+        fr: 'Veste coupe-vent',
+        de: 'Windjacke',
+        es: 'Chaqueta cortavientos',
+      },
     ],
   },
   {
     path: ['Outdoor', 'Hiking', 'Backpacks'],
     items: [
-      { en: 'Hiking backpack 20L', fr: 'Sac à dos randonnée 20L', de: 'Wanderrucksack 20L', es: 'Mochila de senderismo 20L' },
-      { en: 'Trekking backpack 50L', fr: 'Sac à dos trek 50L', de: 'Trekkingrucksack 50L', es: 'Mochila de trekking 50L' },
+      {
+        en: 'Hiking backpack 20L',
+        fr: 'Sac à dos randonnée 20L',
+        de: 'Wanderrucksack 20L',
+        es: 'Mochila de senderismo 20L',
+      },
+      {
+        en: 'Trekking backpack 50L',
+        fr: 'Sac à dos trek 50L',
+        de: 'Trekkingrucksack 50L',
+        es: 'Mochila de trekking 50L',
+      },
     ],
   },
   {
     path: ['Outdoor', 'Camping', 'Tents'],
     items: [
-      { en: 'Pop-up tent 2 people', fr: 'Tente instantanée 2 places', de: 'Wurfzelt 2 Personen', es: 'Tienda instantánea 2 plazas' },
+      {
+        en: 'Pop-up tent 2 people',
+        fr: 'Tente instantanée 2 places',
+        de: 'Wurfzelt 2 Personen',
+        es: 'Tienda instantánea 2 plazas',
+      },
     ],
   },
   {
     path: ['Water', 'Swimming', 'Goggles'],
-    items: [{ en: 'Swimming goggles', fr: 'Lunettes de natation', de: 'Schwimmbrille', es: 'Gafas de natación' }],
+    items: [
+      {
+        en: 'Swimming goggles',
+        fr: 'Lunettes de natation',
+        de: 'Schwimmbrille',
+        es: 'Gafas de natación',
+      },
+    ],
   },
   {
     path: ['Cycling', 'Accessories', 'Lights'],
-    items: [{ en: 'Rechargeable bike light', fr: 'Éclairage vélo rechargeable', de: 'Akku-Fahrradlicht', es: 'Luz recargable para bici' }],
+    items: [
+      {
+        en: 'Rechargeable bike light',
+        fr: 'Éclairage vélo rechargeable',
+        de: 'Akku-Fahrradlicht',
+        es: 'Luz recargable para bici',
+      },
+    ],
   },
 ];
 const COLORS: [string, string][] = [
@@ -146,7 +248,10 @@ const SIZES: Record<string, string[]> = {
 };
 const ATTRIBUTES: [string, (r: ReturnType<typeof random>) => unknown][] = [
   ['weight_g', (r) => r.int(40, 2400)],
-  ['material', (r) => r.pick(['Polyester', 'Mesh', 'Nylon', 'Merino wool', 'Aluminium', 'Silicone'])],
+  [
+    'material',
+    (r) => r.pick(['Polyester', 'Mesh', 'Nylon', 'Merino wool', 'Aluminium', 'Silicone']),
+  ],
   ['waterproof', (r) => r.chance(0.4)],
   ['recycled_pct', (r) => r.pick([0, 20, 30, 50, 100])],
   ['capacity_l', (r) => r.pick([10, 20, 30, 50])],
@@ -154,7 +259,10 @@ const ATTRIBUTES: [string, (r: ReturnType<typeof random>) => unknown][] = [
   ['drop_mm', (r) => r.int(0, 12)],
   ['warranty_years', (r) => r.pick([1, 2, 5, 10])],
   ['origin', (r) => r.pick(['VN', 'CN', 'PT', 'BD', 'IN', 'TR'])],
-  ['care', (r) => r.some(['machine wash 30°', 'do not tumble dry', 'do not iron', 'hand wash'], 1, 3)],
+  [
+    'care',
+    (r) => r.some(['machine wash 30°', 'do not tumble dry', 'do not iron', 'hand wash'], 1, 3),
+  ],
 ];
 const STORES = Array.from({ length: 40 }, (_, i) => `store-${pad(i + 1, 3)}`);
 
@@ -171,32 +279,35 @@ function products() {
     const attributes: Record<string, unknown> = {};
     for (const [key, make] of r.some(ATTRIBUTES, 2, 6)) attributes[key] = make(r);
     const stockByStore: Record<string, number> = {};
-    for (const store of r.some(STORES, 0, 12)) stockByStore[store] = r.chance(0.2) ? 0 : r.int(1, 60);
+    for (const store of r.some(STORES, 0, 12))
+      stockByStore[store] = r.chance(0.2) ? 0 : r.int(1, 60);
     const price = r.money(5, 180);
     const product: Record<string, unknown> = {
       id,
       name,
       brand: r.pick(BRANDS),
       category: { id: `c-${family.path.join('-').toLowerCase()}`, path: family.path, name: leaf },
-      price: { amount: price, currency: 'EUR', ...(r.chance(0.15) ? { was: Math.round(price * 1.25 * 100) / 100 } : {}) },
+      price: {
+        amount: price,
+        currency: 'EUR',
+        ...(r.chance(0.15) ? { was: Math.round(price * 1.25 * 100) / 100 } : {}),
+      },
       rating: r.chance(0.85) ? Math.round((2.5 + r.next() * 2.5) * 10) / 10 : null,
       reviews: r.int(0, 2400),
       tags: r.some(['new', 'bestseller', 'eco-design', 'online only', 'limited', 'sale'], 0, 3),
       active: r.chance(0.92),
       createdAt: r.date(START, END),
       url: `https://shop.example.com/p/${id.toLowerCase()}`,
-      variants: r
-        .some(COLORS, 1, 3)
-        .flatMap(([color, hex]) =>
-          r.some(SIZES[leaf] ?? (SIZES.default as string[]), 1, 4).map((size) => ({
-            sku: `${id}-${color.slice(0, 2).toUpperCase()}-${size.replace(/\s/g, '')}`,
-            color,
-            hex,
-            size,
-            stock: r.int(0, 300),
-            ean: String(3_600_000_000_000 + r.int(0, 999_999_999)),
-          })),
-        ),
+      variants: r.some(COLORS, 1, 3).flatMap(([color, hex]) =>
+        r.some(SIZES[leaf] ?? (SIZES.default as string[]), 1, 4).map((size) => ({
+          sku: `${id}-${color.slice(0, 2).toUpperCase()}-${size.replace(/\s/g, '')}`,
+          color,
+          hex,
+          size,
+          stock: r.int(0, 300),
+          ean: String(3_600_000_000_000 + r.int(0, 999_999_999)),
+        })),
+      ),
       attributes,
       stockByStore,
     };
@@ -211,7 +322,11 @@ function products() {
 
 function orders() {
   const r = random(7);
-  const catalog = products().slice(0, 300) as { id: string; name: { en: string }; price: { amount: number } }[];
+  const catalog = products().slice(0, 300) as {
+    id: string;
+    name: { en: string };
+    price: { amount: number };
+  }[];
   const customers = Array.from({ length: 900 }, (_, i) => {
     const first = r.pick(FIRST);
     const last = r.pick(LAST);
@@ -219,7 +334,9 @@ function orders() {
     return {
       id: `C-${pad(i + 1, 5)}`,
       name: `${first} ${last}`,
-      email: `${first}.${last}`.toLowerCase().replace(/[^a-z.]/g, '') + `@example.${country === 'US' ? 'com' : country.toLowerCase()}`,
+      email:
+        `${first}.${last}`.toLowerCase().replace(/[^a-z.]/g, '') +
+        `@example.${country === 'US' ? 'com' : country.toLowerCase()}`,
       country,
       vip: r.chance(0.08),
     };
@@ -227,14 +344,23 @@ function orders() {
   return Array.from({ length: 5000 }, (_, i) => {
     const customer = r.pick(customers);
     const created = START + r.next() * (END - START);
-    const status = r.pick(['delivered', 'delivered', 'delivered', 'shipped', 'pending', 'cancelled', 'returned']);
+    const status = r.pick([
+      'delivered',
+      'delivered',
+      'delivered',
+      'shipped',
+      'pending',
+      'cancelled',
+      'returned',
+    ]);
     const items = r.some(catalog, 1, 5).map((product) => ({
       productId: product.id,
       name: product.name.en,
       qty: r.chance(0.8) ? 1 : r.int(2, 4),
       unitPrice: product.price.amount,
     }));
-    const subtotal = Math.round(items.reduce((sum, item) => sum + item.qty * item.unitPrice, 0) * 100) / 100;
+    const subtotal =
+      Math.round(items.reduce((sum, item) => sum + item.qty * item.unitPrice, 0) * 100) / 100;
     const shipping = subtotal > 50 ? 0 : 4.99;
     const discount = r.chance(0.12) ? Math.round(subtotal * 0.1 * 100) / 100 : 0;
     const order: Record<string, unknown> = {
@@ -259,7 +385,11 @@ function orders() {
         currency: 'EUR',
       },
       payment: r.chance(0.7)
-        ? { method: 'card', brand: r.pick(['visa', 'mastercard', 'amex']), last4: pad(r.int(0, 9999), 4) }
+        ? {
+            method: 'card',
+            brand: r.pick(['visa', 'mastercard', 'amex']),
+            last4: pad(r.int(0, 9999), 4),
+          }
         : { method: r.pick(['paypal', 'giftcard', 'bank transfer']) },
     };
     if (discount) order.coupon = r.pick(['SPRING10', 'WELCOME', 'VIP10']);
@@ -271,12 +401,26 @@ function orders() {
         number: `${carrier.slice(0, 2).toUpperCase()}${r.int(100_000_000, 999_999_999)}`,
         events: [
           { at: new Date(shippedAt).toISOString(), status: 'shipped' },
-          ...(status === 'delivered' ? [{ at: new Date(shippedAt + r.int(1, 5) * DAY).toISOString(), status: 'delivered' }] : []),
+          ...(status === 'delivered'
+            ? [{ at: new Date(shippedAt + r.int(1, 5) * DAY).toISOString(), status: 'delivered' }]
+            : []),
         ],
       };
     }
-    if (status === 'returned' || status === 'cancelled') order.reason = r.pick(['too small', 'too large', 'damaged', 'changed my mind', 'late delivery']);
-    if (r.chance(0.05)) order.notes = r.pick(['Leave at the door', 'Gift — no invoice please', 'Call before delivery']);
+    if (status === 'returned' || status === 'cancelled')
+      order.reason = r.pick([
+        'too small',
+        'too large',
+        'damaged',
+        'changed my mind',
+        'late delivery',
+      ]);
+    if (r.chance(0.05))
+      order.notes = r.pick([
+        'Leave at the door',
+        'Gift — no invoice please',
+        'Call before delivery',
+      ]);
     return order;
   });
 }
@@ -287,16 +431,34 @@ function orders() {
 
 function api() {
   const r = random(2024);
-  const teams = ['Platform', 'Search', 'Checkout', 'Mobile', 'Data', 'Design', 'Support', 'Growth'].map((name, i) => ({
+  const teams = [
+    'Platform',
+    'Search',
+    'Checkout',
+    'Mobile',
+    'Data',
+    'Design',
+    'Support',
+    'Growth',
+  ].map((name, i) => ({
     id: `team-${i + 1}`,
     name,
     lead: null as string | null,
-    channels: r.some(['#general', `#${name.toLowerCase()}`, '#incidents', '#random', '#releases'], 1, 3),
+    channels: r.some(
+      ['#general', `#${name.toLowerCase()}`, '#incidents', '#random', '#releases'],
+      1,
+      3,
+    ),
   }));
   const users = Array.from({ length: 300 }, (_, i) => {
     const first = r.pick(FIRST);
     const last = r.pick(LAST);
-    const username = `${first}${last}`.toLowerCase().replace(/[^a-z]/g, '').slice(0, 12) + (i % 7);
+    const username =
+      `${first}${last}`
+        .toLowerCase()
+        .replace(/[^a-z]/g, '')
+        .slice(0, 12) +
+      (i % 7);
     const team = r.pick(teams);
     if (!team.lead && r.chance(0.2)) team.lead = username;
     const user: Record<string, unknown> = {
@@ -306,8 +468,12 @@ function api() {
         firstName: first,
         lastName: last,
         avatar: `https://avatars.example.com/${username}.png`,
-        bio: r.chance(0.4) ? r.pick(['Coffee first.', 'Building things.', 'Ask me about JSON.', '']) : null,
-        ...(r.chance(0.5) ? { birthday: r.date(Date.UTC(1965, 0, 1), Date.UTC(2003, 0, 1)).slice(0, 10) } : {}),
+        bio: r.chance(0.4)
+          ? r.pick(['Coffee first.', 'Building things.', 'Ask me about JSON.', ''])
+          : null,
+        ...(r.chance(0.5)
+          ? { birthday: r.date(Date.UTC(1965, 0, 1), Date.UTC(2003, 0, 1)).slice(0, 10) }
+          : {}),
       },
       roles: r.some(['viewer', 'editor', 'admin', 'billing', 'owner'], 1, 2),
       teamId: team.id,
@@ -324,7 +490,13 @@ function api() {
     return user;
   });
   return {
-    meta: { page: 1, perPage: 300, total: 300, generatedAt: '2025-06-01T12:00:00Z', version: '2.3.0' },
+    meta: {
+      page: 1,
+      perPage: 300,
+      total: 300,
+      generatedAt: '2025-06-01T12:00:00Z',
+      version: '2.3.0',
+    },
     links: { self: 'https://api.example.com/v2/users?page=1', next: null },
     data: { users, teams },
   };
@@ -337,7 +509,15 @@ function api() {
 function events() {
   const r = random(99);
   const services = ['api-gateway', 'search', 'checkout', 'catalog', 'auth', 'notifications'];
-  const routes = ['/v1/products', '/v1/products/:id', '/v1/cart', '/v1/checkout', '/v1/login', '/v1/search', '/health'];
+  const routes = [
+    '/v1/products',
+    '/v1/products/:id',
+    '/v1/cart',
+    '/v1/checkout',
+    '/v1/login',
+    '/v1/search',
+    '/health',
+  ];
   const errors = [
     { code: 'E_TIMEOUT', message: 'Upstream request timed out' },
     { code: 'E_DB', message: 'Connection pool exhausted' },
@@ -348,7 +528,10 @@ function events() {
   return Array.from({ length: 100_000 }, (_, i) => {
     ts += r.int(1, 900);
     const level = r.next() < 0.7 ? 'info' : r.pick(['debug', 'warn', 'warn', 'error']);
-    const status = level === 'error' ? r.pick([500, 502, 503, 401, 422]) : r.pick([200, 200, 200, 201, 204, 304, 404]);
+    const status =
+      level === 'error'
+        ? r.pick([500, 502, 503, 401, 422])
+        : r.pick([200, 200, 200, 201, 204, 304, 404]);
     const event: Record<string, unknown> = {
       id: i + 1,
       ts: new Date(ts).toISOString(),
@@ -360,7 +543,10 @@ function events() {
       status,
       durationMs: level === 'error' ? r.int(800, 30_000) : r.int(2, 900),
       userId: r.chance(0.6) ? `u_${r.int(65536, 400000).toString(16)}` : null,
-      ctx: { region: r.pick(['eu-west-1', 'eu-central-1', 'us-east-1']), version: r.pick(['1.41.0', '1.41.1', '1.42.0']) },
+      ctx: {
+        region: r.pick(['eu-west-1', 'eu-central-1', 'us-east-1']),
+        version: r.pick(['1.41.0', '1.41.1', '1.42.0']),
+      },
     };
     if (level === 'error') event.error = { ...r.pick(errors), retryable: r.chance(0.5) };
     if (r.chance(0.1)) event.tags = r.some(['canary', 'slow', 'cache-miss', 'retry', 'bot'], 1, 2);

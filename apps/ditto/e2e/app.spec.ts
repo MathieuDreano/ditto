@@ -3,7 +3,9 @@ import { readFile } from 'node:fs/promises';
 
 const status = (page: Page) => page.locator('.dt-statusbar');
 const header = (page: Page, name: string) =>
-  page.locator('.dt-th-leaf').filter({ has: page.locator('.dt-th-label', { hasText: new RegExp(`^${name}$`) }) });
+  page
+    .locator('.dt-th-leaf')
+    .filter({ has: page.locator('.dt-th-label', { hasText: new RegExp(`^${name}$`) }) });
 
 async function openSample(page: Page, title: string) {
   await page.goto('./');
@@ -67,7 +69,9 @@ test('restores the last view of the same kind of data', async ({ page }) => {
 test('explores pasted JSON', async ({ page }) => {
   await page.goto('./');
   await page.getByRole('button', { name: /Paste JSON/ }).click();
-  await page.getByLabel('JSON to explore').fill('[{"id":1,"tags":["a","b"]},{"id":2,"extra":{"x":true}}]');
+  await page
+    .getByLabel('JSON to explore')
+    .fill('[{"id":1,"tags":["a","b"]},{"id":2,"extra":{"x":true}}]');
   await page.getByRole('button', { name: 'Explore' }).click();
   await expect(status(page)).toContainText('2 rows');
   await expect(header(page, 'extra')).toBeVisible();

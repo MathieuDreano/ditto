@@ -3,16 +3,33 @@ import { describe, expect, it, vi } from 'vitest';
 import { DittoTable } from '../src';
 
 const people = [
-  { id: 1, name: 'Ada', team: 'core', tags: ['math', 'engines'], address: { city: 'London', zip: 'N1' } },
-  { id: 2, name: 'Linus', team: 'kernel', tags: ['c'], address: { city: 'Helsinki', zip: '00100' } },
+  {
+    id: 1,
+    name: 'Ada',
+    team: 'core',
+    tags: ['math', 'engines'],
+    address: { city: 'London', zip: 'N1' },
+  },
+  {
+    id: 2,
+    name: 'Linus',
+    team: 'kernel',
+    tags: ['c'],
+    address: { city: 'Helsinki', zip: '00100' },
+  },
   { id: 3, name: 'Grace', team: 'core', tags: [], address: { city: 'Arlington', zip: '22201' } },
 ];
 
 function setup(props: Partial<Parameters<typeof DittoTable>[0]> = {}) {
   const onViewChange = vi.fn();
-  const utils = render(<DittoTable data={people} height={600} onViewChange={onViewChange} {...props} />);
+  const utils = render(
+    <DittoTable data={people} height={600} onViewChange={onViewChange} {...props} />,
+  );
   const grid = screen.getByRole('grid', { name: 'Data' });
-  const headers = () => within(grid).getAllByRole('columnheader').map((header) => header.textContent ?? '');
+  const headers = () =>
+    within(grid)
+      .getAllByRole('columnheader')
+      .map((header) => header.textContent ?? '');
   return { ...utils, grid, headers, onViewChange };
 }
 
@@ -34,7 +51,9 @@ describe('DittoTable', () => {
 
   it('filters rows with the search box', () => {
     const { grid } = setup();
-    fireEvent.change(screen.getByRole('searchbox', { name: 'Search rows' }), { target: { value: 'helsinki' } });
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search rows' }), {
+      target: { value: 'helsinki' },
+    });
     expect(within(grid).queryByText('Ada')).not.toBeInTheDocument();
     expect(within(grid).getByText('Linus')).toBeInTheDocument();
   });
@@ -77,6 +96,20 @@ describe('DittoTable', () => {
     expect(text).toMatch(/math/);
     expect(text).toMatch(/engines/);
     expect(grid.querySelectorAll('.dt-rownum-sub').length).toBeGreaterThan(0);
+  });
+
+  it('marks the fields a split row shares with the row above, objects included', () => {
+    const { grid, headers } = setup();
+    const fields = screen.getByRole('complementary', { name: 'Fields' });
+    fireEvent.click(within(fields).getByRole('button', { name: 'Split rows on tags' }));
+    const second = grid.querySelectorAll('.dt-row')[1] as HTMLElement;
+    const cell = (name: string) =>
+      second.querySelector(
+        `[aria-colindex="${headers().findIndex((text) => text.includes(name)) + 1}"]`,
+      );
+    expect(cell('address')?.querySelector('.dt-ditto')).not.toBeNull();
+    expect(cell('name')?.querySelector('.dt-ditto')).not.toBeNull();
+    expect(cell('tags')?.textContent).toBe('engines');
   });
 
   it('applies a values filter from the filter editor', () => {
@@ -128,7 +161,9 @@ describe('DittoTable', () => {
   it('reports view changes', () => {
     const { onViewChange } = setup();
     act(() => {
-      fireEvent.change(screen.getByRole('searchbox', { name: 'Search rows' }), { target: { value: 'ada' } });
+      fireEvent.change(screen.getByRole('searchbox', { name: 'Search rows' }), {
+        target: { value: 'ada' },
+      });
     });
     expect(onViewChange).toHaveBeenLastCalledWith(expect.objectContaining({ search: 'ada' }));
   });

@@ -8,6 +8,7 @@ export const PortalContext = createContext<HTMLElement | null>(null);
 
 export function useDittoContext(): DittoController {
   const controller = useContext(DittoContext);
-  if (!controller) throw new Error('Ditto components must be rendered inside <DittoProvider> or <DittoTable>.');
+  if (!controller)
+    throw new Error('Ditto components must be rendered inside <DittoProvider> or <DittoTable>.');
   return controller;
 }

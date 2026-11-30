@@ -1,4 +1,11 @@
-import { detectFormat, isPlainObject, isPrimitive, summarize, truncate, type DisplayMode } from '@mdreano/ditto-core';
+import {
+  detectFormat,
+  isPlainObject,
+  isPrimitive,
+  summarize,
+  truncate,
+  type DisplayMode,
+} from '@mdreano/ditto-core';
 import type { ReactNode } from 'react';
 
 const MAX_CHIPS = 12;
@@ -28,7 +35,9 @@ function Chips({ values }: { values: readonly unknown[] }) {
           {value === null ? 'null' : String(value)}
         </span>
       ))}
-      {values.length > shown.length && <span className="dt-chip dt-chip-more">+{values.length - shown.length}</span>}
+      {values.length > shown.length && (
+        <span className="dt-chip dt-chip-more">+{values.length - shown.length}</span>
+      )}
     </span>
   );
 }
@@ -36,7 +45,11 @@ function Chips({ values }: { values: readonly unknown[] }) {
 function Primitive({ value }: { value: string | number | boolean | null }): ReactNode {
   if (value === null) return <span className="dt-null">null</span>;
   if (typeof value === 'boolean')
-    return <span className={value ? 'dt-bool dt-true' : 'dt-bool dt-false'}>{value ? '✓ true' : '✗ false'}</span>;
+    return (
+      <span className={value ? 'dt-bool dt-true' : 'dt-bool dt-false'}>
+        {value ? '✓ true' : '✗ false'}
+      </span>
+    );
   if (typeof value === 'number') return <span className="dt-number">{String(value)}</span>;
   if (value === '') return <span className="dt-null">""</span>;
   const format = detectFormat(value);
@@ -63,7 +76,13 @@ function Primitive({ value }: { value: string | number | boolean | null }): Reac
 }
 
 /** Renders a JSON value in a single table cell. */
-export function CellValue({ value, display = 'auto' }: { value: unknown; display?: DisplayMode }): ReactNode {
+export function CellValue({
+  value,
+  display = 'auto',
+}: {
+  value: unknown;
+  display?: DisplayMode;
+}): ReactNode {
   if (value === undefined) return null;
   if (isPrimitive(value)) return <Primitive value={value} />;
   if (Array.isArray(value)) {
@@ -74,7 +93,8 @@ export function CellValue({ value, display = 'auto' }: { value: unknown; display
     if (display === 'chips') return <Chips values={value.map((item) => preview(item, 40))} />;
     return (
       <span className="dt-collection">
-        <span className="dt-count">{value.length} ×</span> <span className="dt-json">{preview(value[0], 160)}</span>
+        <span className="dt-count">{value.length} ×</span>{' '}
+        <span className="dt-json">{preview(value[0], 160)}</span>
       </span>
     );
   }

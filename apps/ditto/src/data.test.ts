@@ -1,7 +1,15 @@
 import { JsonParseError } from '@mdreano/ditto-core';
 import { describe, expect, it } from 'vitest';
 import { makeExcerpt } from './components/ErrorCard';
-import { baseName, formatBytes, nameFromUrl, pickerRoots, processText, rootLabel, toLoadError } from './data';
+import {
+  baseName,
+  formatBytes,
+  nameFromUrl,
+  pickerRoots,
+  processText,
+  rootLabel,
+  toLoadError,
+} from './data';
 
 describe('processText', () => {
   it('finds the rows and infers their schema', () => {

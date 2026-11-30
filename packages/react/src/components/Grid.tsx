@@ -48,7 +48,18 @@ import {
 import { useDittoContext } from '../context';
 import { columnLabel, pathLabel } from '../describe';
 import { dragPayload, endDrag, isDittoDrag, startDrag } from '../dnd';
-import { ArrowDown, ArrowUp, ChevronRight, Collapse, EyeOff, Filter, Group, More, Plus, Split } from '../icons';
+import {
+  ArrowDown,
+  ArrowUp,
+  ChevronRight,
+  Collapse,
+  EyeOff,
+  Filter,
+  Group,
+  More,
+  Plus,
+  Split,
+} from '../icons';
 import { columnWidth, copyText, cx, formatCount, formatNumber, pointRect } from '../utils';
 import { CellMenu } from './CellMenu';
 import { CellValue, valueTitle } from './CellValue';
@@ -58,6 +69,13 @@ import { TypeBadge } from './TypeBadge';
 export const ROW_HEIGHTS = { compact: 26, normal: 32, comfortable: 40 } as const;
 export const HEADER_ROW_HEIGHT = 30;
 export const GUTTER_WIDTH = 56;
+
+/** Wide enough for the longest row number, e.g. `1234.12` once arrays are split. */
+function gutterWidth(rows: readonly ViewRow[]): number {
+  let longest = 0;
+  for (const row of rows) if (row.id.length > longest) longest = row.id.length;
+  return Math.max(GUTTER_WIDTH, 32 + Math.ceil(longest * 6.8));
+}
 const GROUP_LABEL_MIN = 260;
 const INITIAL_RECT = { width: 1024, height: 640 };
 
@@ -71,7 +89,10 @@ type MenuState =
   | { kind: 'cell'; row: ViewRow; column: ColumnSpec | null; anchor: DOMRect }
   | null;
 
-type GroupSummary = { kind: 'aggregate'; fn: AggregateFn; value: unknown } | { kind: 'common'; value: unknown } | null;
+type GroupSummary =
+  | { kind: 'aggregate'; fn: AggregateFn; value: unknown }
+  | { kind: 'common'; value: unknown }
+  | null;
 
 export interface GridProps {
   onRowClick?: (record: JsonRow, row: ViewRow) => void;
@@ -79,10 +100,17 @@ export interface GridProps {
   renderCell?: (value: unknown, column: ColumnSpec, row: ViewRow) => ReactNode | undefined;
 }
 
-function dittoComparable(value: unknown): boolean {
+function isDitto(value: unknown, previous: unknown): boolean {
   if (isEmpty(value)) return false;
-  if (isPrimitive(value)) return true;
-  return Array.isArray(value) && value.length <= 20 && value.every(isPrimitive);
+  // split rows share the objects of their parent record
+  if (value === previous) return true;
+  if (isPrimitive(value)) return false;
+  return (
+    Array.isArray(value) &&
+    value.length <= 20 &&
+    value.every(isPrimitive) &&
+    valueKey(previous) === valueKey(value)
+  );
 }
 
 function commonValue(rows: readonly ViewRow[], path: string[]): GroupSummary {
@@ -112,7 +140,7 @@ function sum(values: readonly number[], from = 0, to = values.length): number {
 /** The virtualized table: multi-level headers, pinned columns, group rows. */
 export function Grid({ onRowClick, renderCell }: GridProps) {
   const d = useDittoContext();
-  const { view, schema, columns, items, setView, selection } = d;
+  const { view, schema, columns, items, setView, selection, unwound } = d;
   const scrollRef = useRef<HTMLDivElement>(null);
   const rowHeight = ROW_HEIGHTS[view.options.density];
   const [active, setActive] = useState<ActiveCell | null>(null);
@@ -123,17 +151,21 @@ export function Grid({ onRowClick, renderCell }: GridProps) {
   /* ---------------- geometry ---------------- */
 
   const layout = useMemo(() => headerLayout(columns), [columns]);
-  const widths = useMemo(() => columns.map((spec) => columnWidth(spec, schema, columnLabel(spec))), [columns, schema]);
+  const widths = useMemo(
+    () => columns.map((spec) => columnWidth(spec, schema, columnLabel(spec))),
+    [columns, schema],
+  );
+  const gutter = useMemo(() => gutterWidth(unwound), [unwound]);
   const offsets = useMemo(() => {
     const out: number[] = [];
-    let x = GUTTER_WIDTH;
+    let x = gutter;
     for (const width of widths) {
       out.push(x);
       x += width;
     }
     return out;
-  }, [widths]);
-  const totalWidth = GUTTER_WIDTH + sum(widths);
+  }, [widths, gutter]);
+  const totalWidth = gutter + sum(widths);
   const firstUnpinned = columns.findIndex((spec) => !spec.pinned);
   const pinnedCount = firstUnpinned < 0 ? columns.length : firstUnpinned;
   const pinnedWidth = sum(widths, 0, pinnedCount);
@@ -142,21 +174,24 @@ export function Grid({ onRowClick, renderCell }: GridProps) {
 
   const groupCover = useMemo(() => {
     let cover = pinnedCount;
-    let width = GUTTER_WIDTH + pinnedWidth;
+    let width = gutter + pinnedWidth;
     while (width < GROUP_LABEL_MIN && cover < columns.length) {
       width += widths[cover] ?? 0;
       cover += 1;
     }
     return { cover, width: Math.max(width, cover >= columns.length ? GROUP_LABEL_MIN : 0) };
-  }, [pinnedCount, pinnedWidth, columns.length, widths]);
+  }, [pinnedCount, pinnedWidth, columns.length, widths, gutter]);
 
   /* ---------------- virtualization ---------------- */
 
-  const rowKey = useCallback((index: number) => {
-    const item = items[index];
-    if (!item) return index;
-    return item.type === 'group' ? `g:${item.group.id}` : `r:${item.row.id}`;
-  }, [items]);
+  const rowKey = useCallback(
+    (index: number) => {
+      const item = items[index];
+      if (!item) return index;
+      return item.type === 'group' ? `g:${item.group.id}` : `r:${item.row.id}`;
+    },
+    [items],
+  );
   // eslint-disable-next-line react-hooks/incompatible-library -- the virtualizer re-renders us on scroll
   const rowVirtualizer = useVirtualizer({
     count: items.length,
@@ -174,7 +209,8 @@ export function Grid({ onRowClick, renderCell }: GridProps) {
 
   const unpinnedCount = columns.length - pinnedCount;
   const colKey = useCallback(
-    (index: number) => `${columns[pinnedCount + index]?.id ?? index}:${widths[pinnedCount + index] ?? 0}`,
+    (index: number) =>
+      `${columns[pinnedCount + index]?.id ?? index}:${widths[pinnedCount + index] ?? 0}`,
     [columns, widths, pinnedCount],
   );
   const colVirtualizer = useVirtualizer({
@@ -184,11 +220,13 @@ export function Grid({ onRowClick, renderCell }: GridProps) {
     estimateSize: (index) => widths[pinnedCount + index] ?? 120,
     getItemKey: colKey,
     overscan: 3,
-    paddingStart: GUTTER_WIDTH + pinnedWidth,
-    scrollPaddingStart: GUTTER_WIDTH + pinnedWidth,
+    paddingStart: gutter + pinnedWidth,
+    scrollPaddingStart: gutter + pinnedWidth,
     initialRect: INITIAL_RECT,
   });
-  const visibleColumnIndexes = colVirtualizer.getVirtualItems().map((item) => item.index + pinnedCount);
+  const visibleColumnIndexes = colVirtualizer
+    .getVirtualItems()
+    .map((item) => item.index + pinnedCount);
   const virtualRows = rowVirtualizer.getVirtualItems();
 
   /* ---------------- helpers ---------------- */
@@ -248,7 +286,10 @@ export function Grid({ onRowClick, renderCell }: GridProps) {
     for (const i of visibleColumnIndexes) {
       if (i < start) continue;
       const left = offsets[i] as number;
-      if (left > cursor) out.push(<div key={`spacer-${i}`} className="dt-spacer" style={{ width: left - cursor }} />);
+      if (left > cursor)
+        out.push(
+          <div key={`spacer-${i}`} className="dt-spacer" style={{ width: left - cursor }} />,
+        );
       out.push(render(columns[i] as ColumnSpec, i));
       cursor = left + (widths[i] as number);
     }
@@ -269,7 +310,11 @@ export function Grid({ onRowClick, renderCell }: GridProps) {
 
   /* ---------------- header ---------------- */
 
-  const startResize = (event: PointerEvent<HTMLSpanElement>, column: ColumnSpec, startWidth: number) => {
+  const startResize = (
+    event: PointerEvent<HTMLSpanElement>,
+    column: ColumnSpec,
+    startWidth: number,
+  ) => {
     event.preventDefault();
     event.stopPropagation();
     const target = event.currentTarget;
@@ -304,7 +349,9 @@ export function Grid({ onRowClick, renderCell }: GridProps) {
       const rect = event.currentTarget.getBoundingClientRect();
       side = event.clientX > rect.left + rect.width / 2;
     }
-    setDrop((previous) => (previous?.index === index && previous.after === side ? previous : { index, after: !!side }));
+    setDrop((previous) =>
+      previous?.index === index && previous.after === side ? previous : { index, after: !!side },
+    );
   };
 
   const onDrop = (event: DragEvent<HTMLElement>, index: number) => {
@@ -336,9 +383,12 @@ export function Grid({ onRowClick, renderCell }: GridProps) {
       const without = v.columns.filter((spec) => spec.id !== payload.id);
       const at = without.findIndex((spec) => spec.id === target.id) + (after ? 1 : 0);
       let next =
-        without.length === v.columns.length ? showColumn(v, payload.path, at) : moveColumn(v, payload.id, at);
+        without.length === v.columns.length
+          ? showColumn(v, payload.path, at)
+          : moveColumn(v, payload.id, at);
       const moved = next.columns.find((spec) => spec.id === payload.id);
-      if (moved && !!moved.pinned !== !!target.pinned) next = pinColumn(next, payload.id, !!target.pinned);
+      if (moved && !!moved.pinned !== !!target.pinned)
+        next = pinColumn(next, payload.id, !!target.pinned);
       return next;
     });
   };
@@ -364,8 +414,11 @@ export function Grid({ onRowClick, renderCell }: GridProps) {
     const index = cell.start;
     const field = findField(schema, column.path);
     const dir = sortDirection(view, column.path);
-    const sortIndex = view.sort.length > 1 ? view.sort.findIndex((spec) => samePath(spec.path, column.path)) : -1;
-    const filtered = view.filters.some((filter) => !filter.disabled && samePath(filter.path, column.path));
+    const sortIndex =
+      view.sort.length > 1 ? view.sort.findIndex((spec) => samePath(spec.path, column.path)) : -1;
+    const filtered = view.filters.some(
+      (filter) => !filter.disabled && samePath(filter.path, column.path),
+    );
     const grouped = view.groupBy.some((path) => samePath(path, column.path));
     const split = isUnwound(view, column.path);
     const expandable = canExpandColumn(schema, column.path);
@@ -539,7 +592,10 @@ export function Grid({ onRowClick, renderCell }: GridProps) {
     );
   };
 
-  const allSelected = d.rows.length > 0 && selection.size >= d.rows.length && d.rows.every((row) => selection.has(row.id));
+  const allSelected =
+    d.rows.length > 0 &&
+    selection.size >= d.rows.length &&
+    d.rows.every((row) => selection.has(row.id));
 
   /* ---------------- rows ---------------- */
 
@@ -571,17 +627,27 @@ export function Grid({ onRowClick, renderCell }: GridProps) {
             <ChevronRight size={14} className={cx('dt-caret', expanded && 'is-open')} />
             <span className="dt-group-field">{pathLabel(group.path)}</span>
             <span className="dt-group-value">
-              {group.value === undefined ? <span className="dt-null">(empty)</span> : <CellValue value={group.value} />}
+              {group.value === undefined ? (
+                <span className="dt-null">(empty)</span>
+              ) : (
+                <CellValue value={group.value} />
+              )}
             </span>
             <span className="dt-group-count">{formatCount(group.rows.length)}</span>
           </div>
           {renderCells(groupCover.cover, (column, i) => {
             const summary = groupSummary(group, column);
             return (
-              <div key={column.id} role="gridcell" className={cellClass(i, 'dt-group-cell')} style={cellStyle(i)}>
+              <div
+                key={column.id}
+                role="gridcell"
+                className={cellClass(i, 'dt-group-cell')}
+                style={cellStyle(i)}
+              >
                 {summary?.kind === 'aggregate' && (
                   <span className="dt-aggregate">
-                    <span className="dt-aggregate-fn">{summary.fn}</span> {formatAggregate(summary.value)}
+                    <span className="dt-aggregate-fn">{summary.fn}</span>{' '}
+                    {formatAggregate(summary.value)}
                   </span>
                 )}
                 {summary?.kind === 'common' && (
@@ -598,7 +664,8 @@ export function Grid({ onRowClick, renderCell }: GridProps) {
 
     const { row } = item;
     const previousItem = items[index - 1];
-    const previous = view.options.dittoMarks && previousItem?.type === 'row' ? previousItem.row : null;
+    const previous =
+      view.options.dittoMarks && previousItem?.type === 'row' ? previousItem.row : null;
     const selected = selection.has(row.id);
     const unwoundSuffix = row.id.includes('.') ? row.id.slice(row.id.indexOf('.')) : '';
     return (
@@ -627,7 +694,12 @@ export function Grid({ onRowClick, renderCell }: GridProps) {
           const cell = (event.target as HTMLElement).closest<HTMLElement>('[data-col]');
           const col = cell ? Number(cell.dataset.col) : -1;
           if (col >= 0) activate(index, col);
-          setMenu({ kind: 'cell', row, column: columns[col] ?? null, anchor: pointRect(event.clientX, event.clientY) });
+          setMenu({
+            kind: 'cell',
+            row,
+            column: columns[col] ?? null,
+            anchor: pointRect(event.clientX, event.clientY),
+          });
         }}
       >
         <div
@@ -639,7 +711,14 @@ export function Grid({ onRowClick, renderCell }: GridProps) {
             d.toggleSelection(row.id, event.shiftKey);
           }}
         >
-          <input type="checkbox" className="dt-check" checked={selected} readOnly tabIndex={-1} aria-label="Select row" />
+          <input
+            type="checkbox"
+            className="dt-check"
+            checked={selected}
+            readOnly
+            tabIndex={-1}
+            aria-label="Select row"
+          />
           <span className="dt-rownum">
             {row.index + 1}
             {unwoundSuffix && <span className="dt-rownum-sub">{unwoundSuffix}</span>}
@@ -647,8 +726,7 @@ export function Grid({ onRowClick, renderCell }: GridProps) {
         </div>
         {renderCells(0, (column, i) => {
           const value = cellValue(row, column.path);
-          const ditto =
-            previous !== null && dittoComparable(value) && valueKey(cellValue(previous, column.path)) === valueKey(value);
+          const ditto = previous !== null && isDitto(value, cellValue(previous, column.path));
           const custom = ditto ? undefined : renderCell?.(value, column, row);
           return (
             <div
@@ -670,8 +748,10 @@ export function Grid({ onRowClick, renderCell }: GridProps) {
                 <span className="dt-ditto" aria-label={toText(value)}>
                   〃
                 </span>
+              ) : custom === undefined ? (
+                <CellValue value={value} display={column.display} />
               ) : (
-                custom === undefined ? <CellValue value={value} display={column.display} /> : custom
+                custom
               )}
             </div>
           );
@@ -688,7 +768,10 @@ export function Grid({ onRowClick, renderCell }: GridProps) {
     let row = activeRow < 0 ? 0 : activeRow;
     let col = activeCol < 0 ? 0 : activeCol;
     const item = items[row];
-    const page = Math.max(1, Math.floor(((scrollRef.current?.clientHeight ?? 600) - headerHeight) / rowHeight) - 1);
+    const page = Math.max(
+      1,
+      Math.floor(((scrollRef.current?.clientHeight ?? 600) - headerHeight) / rowHeight) - 1,
+    );
     const mod = event.metaKey || event.ctrlKey;
     switch (event.key) {
       case 'ArrowDown':
@@ -778,6 +861,7 @@ export function Grid({ onRowClick, renderCell }: GridProps) {
       tabIndex={0}
       onKeyDown={onKeyDown}
       data-density={view.options.density}
+      style={{ ['--dt-gutter-width' as string]: `${gutter}px` }}
     >
       <div
         className="dt-canvas"
@@ -789,9 +873,9 @@ export function Grid({ onRowClick, renderCell }: GridProps) {
           style={{
             width: totalWidth,
             height: headerHeight,
-            gridTemplateColumns: [GUTTER_WIDTH, ...widths].map((w) => `${w}px`).join(' '),
+            gridTemplateColumns: [gutter, ...widths].map((w) => `${w}px`).join(' '),
             gridTemplateRows: `repeat(${levels}, ${HEADER_ROW_HEIGHT}px)`,
-            ['--dt-sticky-left' as string]: `${GUTTER_WIDTH + pinnedWidth}px`,
+            ['--dt-sticky-left' as string]: `${gutter + pinnedWidth}px`,
           }}
           onDragOver={(event) => {
             if (isDittoDrag(event)) event.preventDefault();
@@ -815,7 +899,9 @@ export function Grid({ onRowClick, renderCell }: GridProps) {
               onChange={() => d.setSelection(allSelected ? [] : d.rows.map((row) => row.id))}
             />
           </div>
-          {layout.cells.map((cell) => (cell.kind === 'leaf' ? renderLeaf(cell) : renderGroupHeader(cell)))}
+          {layout.cells.map((cell) =>
+            cell.kind === 'leaf' ? renderLeaf(cell) : renderGroupHeader(cell),
+          )}
         </div>
         {virtualRows.map((virtualRow) => renderRow(virtualRow.index, virtualRow.start))}
       </div>
@@ -831,12 +917,21 @@ export function Grid({ onRowClick, renderCell }: GridProps) {
         </div>
       )}
       {menu?.kind === 'column' && (
-        <ColumnMenu column={menu.column} anchor={menu.anchor} onClose={() => setMenu(null)} onAutoFit={autoFit} />
+        <ColumnMenu
+          column={menu.column}
+          anchor={menu.anchor}
+          onClose={() => setMenu(null)}
+          onAutoFit={autoFit}
+        />
       )}
       {menu?.kind === 'cell' && (
-        <CellMenu row={menu.row} column={menu.column} anchor={menu.anchor} onClose={() => setMenu(null)} />
+        <CellMenu
+          row={menu.row}
+          column={menu.column}
+          anchor={menu.anchor}
+          onClose={() => setMenu(null)}
+        />
       )}
     </div>
   );
 }
-

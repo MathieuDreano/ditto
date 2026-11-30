@@ -9,7 +9,13 @@ export default defineConfig({
   clean: true,
   target: 'es2022',
   tsconfig: 'tsconfig.build.json',
-  external: ['react', 'react-dom', 'react/jsx-runtime', '@mdreano/ditto-core', '@tanstack/react-virtual'],
+  external: [
+    'react',
+    'react-dom',
+    'react/jsx-runtime',
+    '@mdreano/ditto-core',
+    '@tanstack/react-virtual',
+  ],
   async onSuccess() {
     await copyFile('src/styles.css', 'dist/styles.css');
   },

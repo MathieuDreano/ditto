@@ -40,8 +40,12 @@ export function exportRows(
 ): string {
   if (options.mode === 'records' && (format === 'json' || format === 'ndjson')) {
     const seen = new Set<number>();
-    const records = rows.filter((row) => !seen.has(row.index) && seen.add(row.index)).map((row) => row.data);
-    return format === 'json' ? `${JSON.stringify(records, null, 2)}\n` : records.map((r) => JSON.stringify(r)).join('\n');
+    const records = rows
+      .filter((row) => !seen.has(row.index) && seen.add(row.index))
+      .map((row) => row.data);
+    return format === 'json'
+      ? `${JSON.stringify(records, null, 2)}\n`
+      : records.map((r) => JSON.stringify(r)).join('\n');
   }
   switch (format) {
     case 'json':
@@ -61,10 +65,16 @@ export function exportRows(
     case 'csv':
     case 'tsv': {
       const separator = format === 'csv' ? ',' : '\t';
-      const lines = [columns.map((column) => csvCell(headerOf(column, options.header), separator)).join(separator)];
+      const lines = [
+        columns
+          .map((column) => csvCell(headerOf(column, options.header), separator))
+          .join(separator),
+      ];
       for (const row of rows) {
         lines.push(
-          columns.map((column) => csvCell(toText(cellValue(row, column.path)), separator)).join(separator),
+          columns
+            .map((column) => csvCell(toText(cellValue(row, column.path)), separator))
+            .join(separator),
         );
       }
       return `${lines.join('\r\n')}\r\n`;
@@ -73,7 +83,9 @@ export function exportRows(
       const head = columns.map((column) => markdownCell(headerOf(column, options.header)));
       const lines = [`| ${head.join(' | ')} |`, `| ${head.map(() => '---').join(' | ')} |`];
       for (const row of rows) {
-        lines.push(`| ${columns.map((column) => markdownCell(toText(cellValue(row, column.path)))).join(' | ')} |`);
+        lines.push(
+          `| ${columns.map((column) => markdownCell(toText(cellValue(row, column.path)))).join(' | ')} |`,
+        );
       }
       return `${lines.join('\n')}\n`;
     }

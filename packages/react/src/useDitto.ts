@@ -121,7 +121,14 @@ function loadStored(key: string | undefined): ViewState | undefined {
 
 /** All the state behind a Ditto table. Use it with `DittoProvider` to compose your own layout. */
 export function useDitto(options: UseDittoOptions): DittoController {
-  const { data, schema: schemaProp, view: controlledView, onViewChange, storageKey, maxColumns } = options;
+  const {
+    data,
+    schema: schemaProp,
+    view: controlledView,
+    onViewChange,
+    storageKey,
+    maxColumns,
+  } = options;
   const records = useMemo(() => normalizeRecords(data), [data]);
 
   const baseSchema = useMemo(() => schemaProp ?? inferSchema(records), [schemaProp, records]);
@@ -139,7 +146,8 @@ export function useDitto(options: UseDittoOptions): DittoController {
 
   const hintsKey = JSON.stringify(view.hints);
   const schema = useMemo(
-    () => (Object.keys(view.hints).length ? inferSchema(records, { hints: view.hints }) : baseSchema),
+    () =>
+      Object.keys(view.hints).length ? inferSchema(records, { hints: view.hints }) : baseSchema,
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [records, baseSchema, hintsKey],
   );
@@ -164,7 +172,8 @@ export function useDitto(options: UseDittoOptions): DittoController {
       if (next === current) return;
       const now = Date.now();
       const h = historyRef.current;
-      const merging = !!updateOptions.merge && h.merge === updateOptions.merge && now - h.mergeAt < MERGE_WINDOW;
+      const merging =
+        !!updateOptions.merge && h.merge === updateOptions.merge && now - h.mergeAt < MERGE_WINDOW;
       const nextHistory: History = {
         past: merging ? h.past : [...h.past, current].slice(-HISTORY_LIMIT),
         future: [],
@@ -182,7 +191,11 @@ export function useDitto(options: UseDittoOptions): DittoController {
     const h = historyRef.current;
     const previous = h.past.at(-1);
     if (!previous) return;
-    const nextHistory = { past: h.past.slice(0, -1), future: [viewRef.current, ...h.future], mergeAt: 0 };
+    const nextHistory = {
+      past: h.past.slice(0, -1),
+      future: [viewRef.current, ...h.future],
+      mergeAt: 0,
+    };
     historyRef.current = nextHistory;
     setHistory(nextHistory);
     commit(previous);
@@ -192,7 +205,11 @@ export function useDitto(options: UseDittoOptions): DittoController {
     const h = historyRef.current;
     const next = h.future[0];
     if (!next) return;
-    const nextHistory = { past: [...h.past, viewRef.current], future: h.future.slice(1), mergeAt: 0 };
+    const nextHistory = {
+      past: [...h.past, viewRef.current],
+      future: h.future.slice(1),
+      mergeAt: 0,
+    };
     historyRef.current = nextHistory;
     setHistory(nextHistory);
     commit(next);
@@ -227,7 +244,10 @@ export function useDitto(options: UseDittoOptions): DittoController {
     [unwound, deferred.filters, deferred.search, deferred.options.searchScope, searchColumns],
   );
   const rows = useMemo(() => sortRows(filtered, deferred.sort), [filtered, deferred.sort]);
-  const groups = useMemo(() => groupRows(rows, deferred.groupBy, deferred.sort), [rows, deferred.groupBy, deferred.sort]);
+  const groups = useMemo(
+    () => groupRows(rows, deferred.groupBy, deferred.sort),
+    [rows, deferred.groupBy, deferred.sort],
+  );
   const { columns, autoHidden } = useMemo(
     () => visibleColumns(view, rows),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -237,13 +257,20 @@ export function useDitto(options: UseDittoOptions): DittoController {
   /* ---------------- groups ---------------- */
 
   const groupKey = deferred.groupBy.map(formatPath).join('|');
-  const [expansion, setExpansion] = useState<{ key: string; all: boolean; toggled: ReadonlySet<string> }>({
+  const [expansion, setExpansion] = useState<{
+    key: string;
+    all: boolean;
+    toggled: ReadonlySet<string>;
+  }>({
     key: groupKey,
     all: false,
     toggled: new Set(),
   });
   const currentExpansion = useMemo(
-    () => (expansion.key === groupKey ? expansion : { key: groupKey, all: false, toggled: new Set<string>() }),
+    () =>
+      expansion.key === groupKey
+        ? expansion
+        : { key: groupKey, all: false, toggled: new Set<string>() },
     [expansion, groupKey],
   );
   const isGroupExpanded = useCallback(
@@ -253,7 +280,10 @@ export function useDitto(options: UseDittoOptions): DittoController {
   const toggleGroup = useCallback(
     (group: GroupNode) =>
       setExpansion((state) => {
-        const base = state.key === groupKey ? state : { key: groupKey, all: false, toggled: new Set<string>() };
+        const base =
+          state.key === groupKey
+            ? state
+            : { key: groupKey, all: false, toggled: new Set<string>() };
         const toggled = new Set(base.toggled);
         if (toggled.has(group.id)) toggled.delete(group.id);
         else toggled.add(group.id);
@@ -282,7 +312,10 @@ export function useDitto(options: UseDittoOptions): DittoController {
   const inspected = inspectedId !== null ? (rowById.get(inspectedId) ?? null) : null;
 
   const [panels, setPanelsState] = useState<PanelsState>({ fields: true, inspector: false });
-  const setPanels = useCallback((update: Partial<PanelsState>) => setPanelsState((p) => ({ ...p, ...update })), []);
+  const setPanels = useCallback(
+    (update: Partial<PanelsState>) => setPanelsState((p) => ({ ...p, ...update })),
+    [],
+  );
   const inspect = useCallback(
     (row: ViewRow | null) => {
       setInspectedId(row?.id ?? null);
@@ -304,7 +337,8 @@ export function useDitto(options: UseDittoOptions): DittoController {
         const a = list.findIndex((row) => row.id === anchor);
         const b = list.findIndex((row) => row.id === id);
         if (a >= 0 && b >= 0) {
-          for (let i = Math.min(a, b); i <= Math.max(a, b); i += 1) next.add((list[i] as ViewRow).id);
+          for (let i = Math.min(a, b); i <= Math.max(a, b); i += 1)
+            next.add((list[i] as ViewRow).id);
           return next;
         }
       }

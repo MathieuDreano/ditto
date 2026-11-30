@@ -5,7 +5,9 @@ import { cx } from '../utils';
 export function MenuList({ children, className }: { children: ReactNode; className?: string }) {
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
-    const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('.dt-menu-item:not(:disabled)'));
+    const buttons = Array.from(
+      event.currentTarget.querySelectorAll<HTMLElement>('.dt-menu-item:not(:disabled)'),
+    );
     if (buttons.length === 0) return;
     event.preventDefault();
     const index = buttons.indexOf(document.activeElement as HTMLElement);
@@ -29,7 +31,15 @@ export interface MenuItemProps {
   danger?: boolean;
 }
 
-export function MenuItem({ icon, children, onSelect, checked, disabled, hint, danger }: MenuItemProps) {
+export function MenuItem({
+  icon,
+  children,
+  onSelect,
+  checked,
+  disabled,
+  hint,
+  danger,
+}: MenuItemProps) {
   return (
     <button
       type="button"
@@ -61,7 +71,12 @@ export interface SegmentedProps<T extends string> {
   label: string;
 }
 
-export function Segmented<T extends string>({ value, options, onChange, label }: SegmentedProps<T>) {
+export function Segmented<T extends string>({
+  value,
+  options,
+  onChange,
+  label,
+}: SegmentedProps<T>) {
   return (
     <div className="dt-segmented" role="radiogroup" aria-label={label}>
       {options.map((option) => (

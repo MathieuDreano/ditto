@@ -18,15 +18,32 @@ import {
 } from '../src';
 
 const data = [
-  { id: 1, name: 'Shirt', price: 20, tags: ['red', 'cotton'], variants: [{ sku: 'S1', sizes: ['S', 'M'] }, { sku: 'S2', sizes: [] }] },
+  {
+    id: 1,
+    name: 'Shirt',
+    price: 20,
+    tags: ['red', 'cotton'],
+    variants: [
+      { sku: 'S1', sizes: ['S', 'M'] },
+      { sku: 'S2', sizes: [] },
+    ],
+  },
   { id: 2, name: 'Pants', price: 35.5, tags: ['blue'], variants: [] },
-  { id: 3, name: 'Hat', price: null, tags: [], variants: [{ sku: 'H1', sizes: ['L'] }], extra: 'x' },
+  {
+    id: 3,
+    name: 'Hat',
+    price: null,
+    tags: [],
+    variants: [{ sku: 'H1', sizes: ['L'] }],
+    extra: 'x',
+  },
   { id: 4, name: 'shirt XL', price: 25, tags: ['red'], variants: [{ sku: 'S3', sizes: ['XL'] }] },
 ];
 const rows = toViewRows(data);
 const ids = (list: Array<{ id: string }>) => list.map((row) => row.id);
 
-const withFilter = (filter: Omit<Filter, 'id'>, view: ViewState = emptyView()) => addFilter(view, filter);
+const withFilter = (filter: Omit<Filter, 'id'>, view: ViewState = emptyView()) =>
+  addFilter(view, filter);
 const filtered = (filter: Omit<Filter, 'id'>) => ids(filterRows(rows, withFilter(filter)));
 
 describe('unwindRows', () => {
@@ -36,6 +53,26 @@ describe('unwindRows', () => {
     expect(cellValue(out[1]!, ['variants', '[]', 'sku'])).toBe('S2');
     expect(cellValue(out[2]!, ['variants', '[]', 'sku'])).toBeUndefined();
     expect(cellValue(out[0]!, ['name'])).toBe('Shirt');
+  });
+
+  it('reads the split array itself as the element of each row', () => {
+    const out = unwindRows(rows, [['tags']]);
+    expect(out.map((row) => cellValue(row, ['tags']))).toEqual([
+      'red',
+      'cotton',
+      'blue',
+      undefined,
+      'red',
+    ]);
+    expect(ids(filterRows(out, withFilter({ path: ['tags'], op: 'in', values: ['red'] })))).toEqual(
+      ['0.0', '3.0'],
+    );
+    expect(groupRows(out, [['tags']]).map((group) => [group.value, group.rows.length])).toEqual([
+      ['blue', 1],
+      ['cotton', 1],
+      ['red', 2],
+      [undefined, 1],
+    ]);
   });
 
   it('unwinds nested arrays, adding the parent automatically', () => {
@@ -57,7 +94,9 @@ describe('filterRows', () => {
     expect(filtered({ path: ['tags'], op: 'in', values: ['red'] })).toEqual(['0', '3']);
     expect(filtered({ path: ['tags'], op: 'notIn', values: ['red'] })).toEqual(['1', '2']);
     expect(filtered({ path: ['name'], op: 'contains', value: 'SHIRT' })).toEqual(['0', '3']);
-    expect(filtered({ path: ['name'], op: 'contains', value: 'SHIRT', caseSensitive: true })).toEqual([]);
+    expect(
+      filtered({ path: ['name'], op: 'contains', value: 'SHIRT', caseSensitive: true }),
+    ).toEqual([]);
     expect(filtered({ path: ['name'], op: 'regex', value: '^s' })).toEqual(['0', '3']);
     expect(filtered({ path: ['variants', '[]', 'sku'], op: 'eq', value: 'H1' })).toEqual(['2']);
   });
@@ -121,7 +160,14 @@ describe('sort, group, aggregate', () => {
     ]);
     expect(groups[2]?.children?.map((group) => group.value)).toEqual(['Shirt', 'shirt XL']);
     const items = flattenGroups(groups, (group) => group.value === 'red');
-    expect(items.map((item) => item.type)).toEqual(['group', 'group', 'group', 'group', 'group', 'group']);
+    expect(items.map((item) => item.type)).toEqual([
+      'group',
+      'group',
+      'group',
+      'group',
+      'group',
+      'group',
+    ]);
   });
 
   it('aggregates', () => {

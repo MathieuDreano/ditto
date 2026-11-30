@@ -28,10 +28,17 @@ export interface CellMenuProps {
 }
 
 function exclude(view: ViewState, path: string[], value: unknown): ViewState {
-  const existing = view.filters.find((filter) => (filter.op === 'in' || filter.op === 'notIn') && samePath(filter.path, path));
+  const existing = view.filters.find(
+    (filter) => (filter.op === 'in' || filter.op === 'notIn') && samePath(filter.path, path),
+  );
   if (existing?.op === 'in') {
     const key = valueKey(value);
-    return setValuesFilter(view, path, (existing.values ?? []).filter((item) => valueKey(item) !== key), 'in');
+    return setValuesFilter(
+      view,
+      path,
+      (existing.values ?? []).filter((item) => valueKey(item) !== key),
+      'in',
+    );
   }
   return setValuesFilter(view, path, [...(existing?.values ?? []), value], 'notIn');
 }
@@ -46,7 +53,9 @@ export function CellMenu({ row, column, anchor, onClose }: CellMenuProps) {
   const value = column ? cellValue(row, column.path) : undefined;
   const label = column ? columnLabel(column) : '';
   const elements =
-    Array.isArray(value) && value.length > 0 && value.every(isPrimitive) ? [...new Set(value)].slice(0, 6) : [];
+    Array.isArray(value) && value.length > 0 && value.every(isPrimitive)
+      ? [...new Set(value)].slice(0, 6)
+      : [];
 
   return (
     <Popover anchor={anchor} onClose={onClose} className="dt-cell-menu" label="Cell actions">
@@ -58,19 +67,31 @@ export function CellMenu({ row, column, anchor, onClose }: CellMenuProps) {
             </MenuHeading>
             {isEmpty(value) ? (
               <>
-                <MenuItem icon={<Filter />} onSelect={() => run((v) => addFilter(v, { path: column.path, op: 'empty' }))}>
+                <MenuItem
+                  icon={<Filter />}
+                  onSelect={() => run((v) => addFilter(v, { path: column.path, op: 'empty' }))}
+                >
                   Only rows where {label} is empty
                 </MenuItem>
-                <MenuItem icon={<EyeOff />} onSelect={() => run((v) => addFilter(v, { path: column.path, op: 'notEmpty' }))}>
+                <MenuItem
+                  icon={<EyeOff />}
+                  onSelect={() => run((v) => addFilter(v, { path: column.path, op: 'notEmpty' }))}
+                >
                   Hide rows where {label} is empty
                 </MenuItem>
               </>
             ) : isPrimitive(value) ? (
               <>
-                <MenuItem icon={<Filter />} onSelect={() => run((v) => setValuesFilter(v, column.path, [value], 'in'))}>
+                <MenuItem
+                  icon={<Filter />}
+                  onSelect={() => run((v) => setValuesFilter(v, column.path, [value], 'in'))}
+                >
                   Only “{truncate(valueLabel(value), 32)}”
                 </MenuItem>
-                <MenuItem icon={<EyeOff />} onSelect={() => run((v) => exclude(v, column.path, value))}>
+                <MenuItem
+                  icon={<EyeOff />}
+                  onSelect={() => run((v) => exclude(v, column.path, value))}
+                >
                   Exclude “{truncate(valueLabel(value), 32)}”
                 </MenuItem>
               </>

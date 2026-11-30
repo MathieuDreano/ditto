@@ -72,9 +72,13 @@ const FORMATS: ReadonlyArray<{ value: ExportFormat; label: string }> = [
 export function Toolbar({ start, end, exportName = 'ditto' }: ToolbarProps) {
   const d = useDittoContext();
   const { view, setView, panels, setPanels, selection } = d;
-  const [popover, setPopover] = useState<{ kind: 'options' | 'export'; anchor: DOMRect } | null>(null);
+  const [popover, setPopover] = useState<{ kind: 'options' | 'export'; anchor: DOMRect } | null>(
+    null,
+  );
   const toggle = (kind: 'options' | 'export', element: Element) =>
-    setPopover((current) => (current?.kind === kind ? null : { kind, anchor: element.getBoundingClientRect() }));
+    setPopover((current) =>
+      current?.kind === kind ? null : { kind, anchor: element.getBoundingClientRect() },
+    );
   const comparing = isComparing(view);
 
   return (
@@ -95,18 +99,38 @@ export function Toolbar({ start, end, exportName = 'ditto' }: ToolbarProps) {
         <button
           type="button"
           className={cx('dt-btn', comparing ? 'is-on' : 'dt-btn-accent')}
-          title={comparing ? 'Show all rows again' : 'Show only the selected rows and the fields where they differ'}
+          title={
+            comparing
+              ? 'Show all rows again'
+              : 'Show only the selected rows and the fields where they differ'
+          }
           onClick={() => setView((v) => (comparing ? stopComparing(v) : compareRows(v, selection)))}
         >
           <Compare />
-          <span className="dt-btn-label">{comparing ? 'Stop comparing' : `Compare ${selection.size}`}</span>
+          <span className="dt-btn-label">
+            {comparing ? 'Stop comparing' : `Compare ${selection.size}`}
+          </span>
         </button>
       )}
       <span className="dt-spacer-flex" />
-      <button type="button" className="dt-icon-btn" title="Undo (⌘Z)" aria-label="Undo" disabled={!d.canUndo} onClick={d.undo}>
+      <button
+        type="button"
+        className="dt-icon-btn"
+        title="Undo (⌘Z)"
+        aria-label="Undo"
+        disabled={!d.canUndo}
+        onClick={d.undo}
+      >
         <Undo />
       </button>
-      <button type="button" className="dt-icon-btn" title="Redo (⌘⇧Z)" aria-label="Redo" disabled={!d.canRedo} onClick={d.redo}>
+      <button
+        type="button"
+        className="dt-icon-btn"
+        title="Redo (⌘⇧Z)"
+        aria-label="Redo"
+        disabled={!d.canRedo}
+        onClick={d.redo}
+      >
         <Redo />
       </button>
       <button
@@ -150,9 +174,15 @@ export function Toolbar({ start, end, exportName = 'ditto' }: ToolbarProps) {
         <kbd>K</kbd>
       </button>
       {end}
-      {popover?.kind === 'options' && <ViewOptionsPopover anchor={popover.anchor} onClose={() => setPopover(null)} />}
+      {popover?.kind === 'options' && (
+        <ViewOptionsPopover anchor={popover.anchor} onClose={() => setPopover(null)} />
+      )}
       {popover?.kind === 'export' && (
-        <ExportPopover anchor={popover.anchor} onClose={() => setPopover(null)} exportName={exportName} />
+        <ExportPopover
+          anchor={popover.anchor}
+          onClose={() => setPopover(null)}
+          exportName={exportName}
+        />
       )}
     </div>
   );
@@ -194,7 +224,12 @@ function SearchBox() {
         }}
       />
       {text && (
-        <button type="button" className="dt-icon-btn dt-search-clear" aria-label="Clear search" onClick={() => update('')}>
+        <button
+          type="button"
+          className="dt-icon-btn dt-search-clear"
+          aria-label="Clear search"
+          onClick={() => update('')}
+        >
           <Close size={12} />
         </button>
       )}
@@ -206,7 +241,11 @@ function SearchBox() {
             ? 'Searching whole records. Click to search visible columns only.'
             : 'Searching visible columns. Click to search whole records.'
         }
-        onClick={() => setView((v) => setOption(v, 'searchScope', v.options.searchScope === 'all' ? 'visible' : 'all'))}
+        onClick={() =>
+          setView((v) =>
+            setOption(v, 'searchScope', v.options.searchScope === 'all' ? 'visible' : 'all'),
+          )
+        }
       >
         {view.options.searchScope === 'all' ? 'all fields' : 'visible'}
       </button>
@@ -220,18 +259,36 @@ function ViewOptionsPopover({ anchor, onClose }: { anchor: DOMRect; onClose: () 
   const toggle = (key: 'hideEmpty' | 'hideConstant' | 'dittoMarks') =>
     setView((v) => setOption(v, key, !v.options[key]));
   return (
-    <Popover anchor={anchor} onClose={onClose} align="end" label="View options" className="dt-options">
+    <Popover
+      anchor={anchor}
+      onClose={onClose}
+      align="end"
+      label="View options"
+      className="dt-options"
+    >
       <MenuList>
         <MenuHeading>Columns</MenuHeading>
-        <MenuItem checked={view.options.hideEmpty} onSelect={() => toggle('hideEmpty')} hint="no value in these rows">
+        <MenuItem
+          checked={view.options.hideEmpty}
+          onSelect={() => toggle('hideEmpty')}
+          hint="no value in these rows"
+        >
           Hide empty columns
         </MenuItem>
-        <MenuItem checked={view.options.hideConstant} onSelect={() => toggle('hideConstant')} hint="same value everywhere">
+        <MenuItem
+          checked={view.options.hideConstant}
+          onSelect={() => toggle('hideConstant')}
+          hint="same value everywhere"
+        >
           Hide constant columns
         </MenuItem>
         <MenuSeparator />
         <MenuHeading>Rows</MenuHeading>
-        <MenuItem checked={view.options.dittoMarks} onSelect={() => toggle('dittoMarks')} hint="〃 for repeated values">
+        <MenuItem
+          checked={view.options.dittoMarks}
+          onSelect={() => toggle('dittoMarks')}
+          hint="〃 for repeated values"
+        >
           Ditto marks
         </MenuItem>
         <div className="dt-menu-row">
@@ -248,10 +305,14 @@ function ViewOptionsPopover({ anchor, onClose }: { anchor: DOMRect; onClose: () 
           />
         </div>
         <MenuSeparator />
-        <MenuItem icon={<Reset />} onSelect={() => {
+        <MenuItem
+          icon={<Reset />}
+          onSelect={() => {
             d.resetView();
             onClose();
-          }} danger>
+          }}
+          danger
+        >
           Reset view
         </MenuItem>
       </MenuList>
@@ -259,7 +320,15 @@ function ViewOptionsPopover({ anchor, onClose }: { anchor: DOMRect; onClose: () 
   );
 }
 
-function ExportPopover({ anchor, onClose, exportName }: { anchor: DOMRect; onClose: () => void; exportName: string }) {
+function ExportPopover({
+  anchor,
+  onClose,
+  exportName,
+}: {
+  anchor: DOMRect;
+  onClose: () => void;
+  exportName: string;
+}) {
   const d = useDittoContext();
   const [format, setFormat] = useState<ExportFormat>('csv');
   const [mode, setMode] = useState<'columns' | 'records'>('columns');
@@ -312,7 +381,11 @@ function ExportPopover({ anchor, onClose, exportName }: { anchor: DOMRect; onClo
               value={mode}
               options={[
                 { value: 'columns', label: 'Visible columns', title: 'Only the visible columns' },
-                { value: 'records', label: 'Full records', title: 'The original records, untouched' },
+                {
+                  value: 'records',
+                  label: 'Full records',
+                  title: 'The original records, untouched',
+                },
               ]}
               onChange={setMode}
             />
@@ -332,7 +405,11 @@ function ExportPopover({ anchor, onClose, exportName }: { anchor: DOMRect; onClo
             type="button"
             className="dt-btn dt-btn-primary"
             onClick={() => {
-              downloadText(build(), `${exportName}.${EXPORT_EXTENSION[format]}`, EXPORT_MIME[format]);
+              downloadText(
+                build(),
+                `${exportName}.${EXPORT_EXTENSION[format]}`,
+                EXPORT_MIME[format],
+              );
               onClose();
             }}
           >

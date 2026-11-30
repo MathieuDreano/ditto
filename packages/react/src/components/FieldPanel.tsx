@@ -40,7 +40,10 @@ export function FieldPanel({ onClose }: FieldPanelProps) {
     const q = query.trim();
     if (!q) return null;
     return all
-      .map((field) => ({ field, score: Math.max(fuzzyScore(q, formatPath(field.path)), fuzzyScore(q, field.key) + 50) }))
+      .map((field) => ({
+        field,
+        score: Math.max(fuzzyScore(q, formatPath(field.path)), fuzzyScore(q, field.key) + 50),
+      }))
       .filter((item) => item.score >= 0)
       .sort((a, b) => b.score - a.score || a.field.path.length - b.field.path.length)
       .slice(0, SEARCH_LIMIT)
@@ -60,9 +63,22 @@ export function FieldPanel({ onClose }: FieldPanelProps) {
       const expandable = canExpand(field);
       const isOpen = open.has(field.id);
       return (
-        <li key={field.id} role="treeitem" aria-expanded={expandable ? isOpen : undefined} aria-level={depth + 1}>
-          <FieldRow field={field} depth={depth} expandable={expandable} open={isOpen} onToggleOpen={() => toggleOpen(field.id)} />
-          {expandable && isOpen && <ul role="group">{renderTree(fieldChildren(field), depth + 1)}</ul>}
+        <li
+          key={field.id}
+          role="treeitem"
+          aria-expanded={expandable ? isOpen : undefined}
+          aria-level={depth + 1}
+        >
+          <FieldRow
+            field={field}
+            depth={depth}
+            expandable={expandable}
+            open={isOpen}
+            onToggleOpen={() => toggleOpen(field.id)}
+          />
+          {expandable && isOpen && (
+            <ul role="group">{renderTree(fieldChildren(field), depth + 1)}</ul>
+          )}
         </li>
       );
     });
@@ -79,7 +95,13 @@ export function FieldPanel({ onClose }: FieldPanelProps) {
         </span>
         <span className="dt-spacer-flex" />
         {onClose && (
-          <button type="button" className="dt-icon-btn" aria-label="Close fields" title="Close" onClick={onClose}>
+          <button
+            type="button"
+            className="dt-icon-btn"
+            aria-label="Close fields"
+            title="Close"
+            onClick={onClose}
+          >
             <Close />
           </button>
         )}
@@ -109,7 +131,9 @@ export function FieldPanel({ onClose }: FieldPanelProps) {
                 <FieldRow field={field} depth={0} showPath />
               </li>
             ))}
-            {results.length === 0 && <li className="dt-muted dt-pad">No field matches “{query}”.</li>}
+            {results.length === 0 && (
+              <li className="dt-muted dt-pad">No field matches “{query}”.</li>
+            )}
           </ul>
         ) : (
           <ul className="dt-tree" role="tree" aria-label="Fields">
@@ -121,7 +145,9 @@ export function FieldPanel({ onClose }: FieldPanelProps) {
         <button
           type="button"
           className="dt-link-btn"
-          onClick={() => d.setView((v) => topLevel.reduce((acc, field) => showColumn(acc, field.path), v))}
+          onClick={() =>
+            d.setView((v) => topLevel.reduce((acc, field) => showColumn(acc, field.path), v))
+          }
         >
           Show top level
         </button>
@@ -170,7 +196,9 @@ function FieldRow({ field, depth, expandable, open, onToggleOpen, showPath }: Fi
   const label = showPath ? pathLabel(field.path) : field.key;
   const stats = [
     `${percent(field.rowsNonEmpty, total)} filled`,
-    field.kind === 'primitive' ? `${field.distinctCapped ? '>' : ''}${formatCount(field.distinct)} distinct` : null,
+    field.kind === 'primitive'
+      ? `${field.distinctCapped ? '>' : ''}${formatCount(field.distinct)} distinct`
+      : null,
     field.constant ? 'constant' : null,
     field.kind === 'map' && field.keyCount ? `${formatCount(field.keyCount)} keys` : null,
   ]
@@ -207,7 +235,9 @@ function FieldRow({ field, depth, expandable, open, onToggleOpen, showPath }: Fi
         }}
         aria-label={`Show ${pathLabel(field.path)}`}
         onChange={() =>
-          setView((v) => (state === 'some' ? hideColumn(v, field.path) : toggleColumn(v, field.path)))
+          setView((v) =>
+            state === 'some' ? hideColumn(v, field.path) : toggleColumn(v, field.path),
+          )
         }
       />
       <TypeBadge field={field} />
@@ -258,7 +288,9 @@ function FieldRow({ field, depth, expandable, open, onToggleOpen, showPath }: Fi
             }
             aria-label={field.kind === 'map' ? 'Treat as object' : 'Treat as dictionary'}
             onClick={() =>
-              setView((v) => setHint(v, field.id, hint ? null : field.kind === 'map' ? 'object' : 'map'))
+              setView((v) =>
+                setHint(v, field.id, hint ? null : field.kind === 'map' ? 'object' : 'map'),
+              )
             }
           >
             {field.kind === 'map' ? 'K:V' : '{}'}

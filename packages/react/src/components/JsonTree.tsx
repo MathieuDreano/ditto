@@ -30,7 +30,13 @@ function matches(key: string, value: unknown, needle: string): boolean {
 }
 
 /** A collapsible JSON viewer. */
-export function JsonTree({ value, query = '', defaultDepth = 2, renderActions, isHighlighted }: JsonTreeProps) {
+export function JsonTree({
+  value,
+  query = '',
+  defaultDepth = 2,
+  renderActions,
+  isHighlighted,
+}: JsonTreeProps) {
   const needle = query.trim().toLowerCase();
   if (!isContainer(value)) {
     return (
@@ -75,7 +81,17 @@ interface JsonNodeProps {
 
 const CHILD_LIMIT = 200;
 
-function JsonNode({ name, value, path, depth, needle, defaultDepth, indexed, renderActions, isHighlighted }: JsonNodeProps) {
+function JsonNode({
+  name,
+  value,
+  path,
+  depth,
+  needle,
+  defaultDepth,
+  indexed,
+  renderActions,
+  isHighlighted,
+}: JsonNodeProps) {
   const container = isContainer(value);
   const size = container ? entries(value).length : 0;
   const [open, setOpen] = useState(depth < defaultDepth && size <= 50);
@@ -105,7 +121,8 @@ function JsonNode({ name, value, path, depth, needle, defaultDepth, indexed, ren
         <span className="dt-json-value">
           {container ? (
             <span className="dt-muted">
-              {Array.isArray(value) ? `[${size}]` : `{${size}}`} {expanded ? '' : preview(value, 80)}
+              {Array.isArray(value) ? `[${size}]` : `{${size}}`}{' '}
+              {expanded ? '' : preview(value, 80)}
             </span>
           ) : (
             <CellValue value={value} />
@@ -131,8 +148,13 @@ function JsonNode({ name, value, path, depth, needle, defaultDepth, indexed, ren
           ))}
           {children.length > limit && (
             <li>
-              <button type="button" className="dt-link-btn dt-json-more" onClick={() => setLimit(limit + CHILD_LIMIT)}>
-                Show {Math.min(CHILD_LIMIT, children.length - limit)} more of {children.length - limit}
+              <button
+                type="button"
+                className="dt-link-btn dt-json-more"
+                onClick={() => setLimit(limit + CHILD_LIMIT)}
+              >
+                Show {Math.min(CHILD_LIMIT, children.length - limit)} more of{' '}
+                {children.length - limit}
               </button>
             </li>
           )}

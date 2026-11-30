@@ -46,14 +46,29 @@ export interface DittoLayoutProps extends GridProps {
 export interface DittoTableProps extends UseDittoOptions, DittoLayoutProps {}
 
 /** Makes a controller from `useDitto` available to Ditto components. */
-export function DittoProvider({ controller, children }: { controller: DittoController; children: ReactNode }) {
+export function DittoProvider({
+  controller,
+  children,
+}: {
+  controller: DittoController;
+  children: ReactNode;
+}) {
   return <DittoContext.Provider value={controller}>{children}</DittoContext.Provider>;
 }
 
 /** Explore any list of JSON objects as a table: pick fields, filter, group, split arrays, compare rows. */
 export function DittoTable(props: DittoTableProps) {
-  const { data, schema, view, defaultView, onViewChange, storageKey, maxColumns, ...layout } = props;
-  const controller = useDitto({ data, schema, view, defaultView, onViewChange, storageKey, maxColumns });
+  const { data, schema, view, defaultView, onViewChange, storageKey, maxColumns, ...layout } =
+    props;
+  const controller = useDitto({
+    data,
+    schema,
+    view,
+    defaultView,
+    onViewChange,
+    storageKey,
+    maxColumns,
+  });
   return (
     <DittoProvider controller={controller}>
       <DittoLayout {...layout} />
@@ -131,26 +146,27 @@ export function DittoLayout({
     return () => window.removeEventListener('keydown', listener);
   }, [globalShortcuts, onKey]);
 
-  const startResize = (panel: 'fields' | 'inspector') => (event: ReactPointerEvent<HTMLDivElement>) => {
-    event.preventDefault();
-    const target = event.currentTarget;
-    target.setPointerCapture(event.pointerId);
-    const startX = event.clientX;
-    const startWidth = widths[panel];
-    const [min, max] = PANEL_LIMITS[panel];
-    const move = (e: PointerEvent) => {
-      const delta = panel === 'fields' ? e.clientX - startX : startX - e.clientX;
-      setWidths((w) => ({ ...w, [panel]: Math.min(max, Math.max(min, startWidth + delta)) }));
+  const startResize =
+    (panel: 'fields' | 'inspector') => (event: ReactPointerEvent<HTMLDivElement>) => {
+      event.preventDefault();
+      const target = event.currentTarget;
+      target.setPointerCapture(event.pointerId);
+      const startX = event.clientX;
+      const startWidth = widths[panel];
+      const [min, max] = PANEL_LIMITS[panel];
+      const move = (e: PointerEvent) => {
+        const delta = panel === 'fields' ? e.clientX - startX : startX - e.clientX;
+        setWidths((w) => ({ ...w, [panel]: Math.min(max, Math.max(min, startWidth + delta)) }));
+      };
+      const up = () => {
+        target.removeEventListener('pointermove', move);
+        target.removeEventListener('pointerup', up);
+        target.removeEventListener('pointercancel', up);
+      };
+      target.addEventListener('pointermove', move);
+      target.addEventListener('pointerup', up);
+      target.addEventListener('pointercancel', up);
     };
-    const up = () => {
-      target.removeEventListener('pointermove', move);
-      target.removeEventListener('pointerup', up);
-      target.removeEventListener('pointercancel', up);
-    };
-    target.addEventListener('pointermove', move);
-    target.addEventListener('pointerup', up);
-    target.addEventListener('pointercancel', up);
-  };
 
   return (
     <div
@@ -158,13 +174,26 @@ export function DittoLayout({
       className={cx('ditto', className)}
       data-theme={theme}
       data-density={d.view.options.density}
-      style={{ height, ...style, '--dt-fields-width': `${widths.fields}px`, '--dt-inspector-width': `${widths.inspector}px` } as CSSProperties}
+      style={
+        {
+          height,
+          ...style,
+          '--dt-fields-width': `${widths.fields}px`,
+          '--dt-inspector-width': `${widths.inspector}px`,
+        } as CSSProperties
+      }
       onKeyDown={globalShortcuts ? undefined : onKey}
     >
       <PortalContext.Provider value={portal}>
         {!hideToolbar && <Toolbar start={toolbarStart} end={toolbarEnd} exportName={exportName} />}
         {!hideFilterBar && <FilterBar />}
-        <div className={cx('dt-body', d.panels.fields && 'has-fields', d.panels.inspector && 'has-inspector')}>
+        <div
+          className={cx(
+            'dt-body',
+            d.panels.fields && 'has-fields',
+            d.panels.inspector && 'has-inspector',
+          )}
+        >
           {d.panels.fields && (
             <>
               <FieldPanel onClose={() => d.setPanels({ fields: false })} />

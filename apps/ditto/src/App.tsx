@@ -61,7 +61,12 @@ const textSource = (text: string): Source => ({
   blob: new Blob([text], { type: 'application/json' }),
 });
 
-const urlSource = (url: string): Source => ({ kind: 'url', name: nameFromUrl(url), id: recentId('url', url), url });
+const urlSource = (url: string): Source => ({
+  kind: 'url',
+  name: nameFromUrl(url),
+  id: recentId('url', url),
+  url,
+});
 
 const sampleSource = (sample: SampleId): Source => ({
   kind: 'sample',
@@ -107,7 +112,10 @@ function setAddress(source: Source | null) {
 function isEditable(target: EventTarget | null): boolean {
   return (
     target instanceof HTMLElement &&
-    (target.isContentEditable || target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement)
+    (target.isContentEditable ||
+      target instanceof HTMLInputElement ||
+      target instanceof HTMLTextAreaElement ||
+      target instanceof HTMLSelectElement)
   );
 }
 
@@ -197,7 +205,9 @@ export function App() {
       busyRef.current = true;
       try {
         const request: LoadRequest =
-          switchingRoot && rootId && loader().hasDocument ? { type: 'root', rootId } : toRequest(source, rootId);
+          switchingRoot && rootId && loader().hasDocument
+            ? { type: 'root', rootId }
+            : toRequest(source, rootId);
         const { dataset, bytes } = await loader().load(request, (progress) => {
           if (ticket === ticketRef.current) setBusy({ name: source.name, progress });
         });
@@ -210,17 +220,28 @@ export function App() {
         if (ticket !== ticketRef.current) return;
 
         const previous = openedRef.current;
-        const size = bytes ?? (switchingRoot && previous?.source.id === source.id ? previous.bytes : undefined);
+        const size =
+          bytes ??
+          (switchingRoot && previous?.source.id === source.id ? previous.bytes : undefined);
         keyRef.current += 1;
         viewRef.current = shared ?? saved ?? null;
-        setOpened({ key: keyRef.current, source, dataset, bytes: size, initialView: shared ?? saved });
+        setOpened({
+          key: keyRef.current,
+          source,
+          dataset,
+          bytes: size,
+          initialView: shared ?? saved,
+        });
         setBusy(null);
         busyRef.current = false;
         setAddress(source);
         document.title = `${source.name} — Ditto`;
 
         if (shared) notify('Shared view applied.', { tone: 'success' });
-        else if (saved) notify('Restored your last view of this kind of data.', { action: { label: 'Reset view', run: resetView } });
+        else if (saved)
+          notify('Restored your last view of this kind of data.', {
+            action: { label: 'Reset view', run: resetView },
+          });
 
         const entry = {
           id: source.id,
@@ -234,7 +255,8 @@ export function App() {
           url: source.kind === 'url' ? source.url : undefined,
           sample: source.kind === 'sample' ? source.sample : undefined,
         };
-        if (switchingRoot) void updateRecent(source.id, { rootId: dataset.root.id, rows: dataset.rows.length });
+        if (switchingRoot)
+          void updateRecent(source.id, { rootId: dataset.root.id, rows: dataset.rows.length });
         else void addRecent(entry, 'blob' in source ? source.blob : undefined).then(setRecents);
       } catch (error) {
         if (ticket !== ticketRef.current) return;
@@ -261,14 +283,20 @@ export function App() {
 
   const openRecent = useCallback(
     async (entry: RecentEntry) => {
-      if (entry.kind === 'sample' && entry.sample) return run(sampleSource(entry.sample), entry.rootId);
+      if (entry.kind === 'sample' && entry.sample)
+        return run(sampleSource(entry.sample), entry.rootId);
       if (entry.kind === 'url' && entry.url) return run(urlSource(entry.url), entry.rootId);
       const blob = await loadRecentContent(entry.id);
       if (!blob) {
-        notify(`${entry.name} was too large to be kept. Open it again.`, { action: { label: 'Choose file', run: chooseFile } });
+        notify(`${entry.name} was too large to be kept. Open it again.`, {
+          action: { label: 'Choose file', run: chooseFile },
+        });
         return;
       }
-      return run({ kind: entry.kind === 'paste' ? 'paste' : 'file', id: entry.id, name: entry.name, blob }, entry.rootId);
+      return run(
+        { kind: entry.kind === 'paste' ? 'paste' : 'file', id: entry.id, name: entry.name, blob },
+        entry.rootId,
+      );
     },
     [run, notify, chooseFile],
   );
@@ -350,9 +378,15 @@ export function App() {
         action: { label: 'Choose file', run: chooseFile },
       });
     }
-    const launch = (window as Window & {
-      launchQueue?: { setConsumer: (consumer: (params: { files?: readonly FileSystemFileHandle[] }) => void) => void };
-    }).launchQueue;
+    const launch = (
+      window as Window & {
+        launchQueue?: {
+          setConsumer: (
+            consumer: (params: { files?: readonly FileSystemFileHandle[] }) => void,
+          ) => void;
+        };
+      }
+    ).launchQueue;
     launch?.setConsumer((params) => {
       const handle = params.files?.[0];
       if (handle) void handle.getFile().then(openFile);
@@ -368,7 +402,9 @@ export function App() {
     const hasData = (event: DragEvent) => {
       const types = event.dataTransfer?.types ?? [];
       if (types.some((type) => type.startsWith('application/x-ditto'))) return false;
-      return types.some((type) => type === 'Files' || type === 'text/uri-list' || type === 'text/plain');
+      return types.some(
+        (type) => type === 'Files' || type === 'text/uri-list' || type === 'text/plain',
+      );
     };
 
     const onPaste = (event: ClipboardEvent) => {
@@ -456,10 +492,20 @@ export function App() {
         actions={
           opened && (
             <>
-              <button type="button" className="app-button is-quiet" onClick={chooseFile} title="Open another file (⌘O)">
+              <button
+                type="button"
+                className="app-button is-quiet"
+                onClick={chooseFile}
+                title="Open another file (⌘O)"
+              >
                 <FileIcon /> <span className="app-hide-narrow">Open</span>
               </button>
-              <button type="button" className="app-button is-quiet" onClick={() => void share()} title="Copy a link to this view">
+              <button
+                type="button"
+                className="app-button is-quiet"
+                onClick={() => void share()}
+                title="Copy a link to this view"
+              >
                 <ShareIcon /> <span className="app-hide-narrow">Share view</span>
               </button>
             </>

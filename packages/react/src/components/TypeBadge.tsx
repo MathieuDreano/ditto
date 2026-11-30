@@ -26,11 +26,21 @@ export function fieldType(field: FieldNode | undefined): string {
   return field.primaryType;
 }
 
-export function TypeBadge({ field, className }: { field: FieldNode | undefined; className?: string }) {
+export function TypeBadge({
+  field,
+  className,
+}: {
+  field: FieldNode | undefined;
+  className?: string;
+}) {
   const type = fieldType(field);
   const info = LABELS[type] ?? LABELS.undefined!;
   return (
-    <span className={cx('dt-type', `dt-type-${type}`, className)} title={info.title} aria-label={info.title}>
+    <span
+      className={cx('dt-type', `dt-type-${type}`, className)}
+      title={info.title}
+      aria-label={info.title}
+    >
       {info.text}
     </span>
   );

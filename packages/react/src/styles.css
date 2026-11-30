@@ -1053,7 +1053,13 @@ button.dt-twisty:hover {
 }
 .dt-resizer:hover,
 .dt-resizer:active {
-  background: linear-gradient(to right, transparent 3px, var(--dt-accent) 3px, var(--dt-accent) 5px, transparent 5px);
+  background: linear-gradient(
+    to right,
+    transparent 3px,
+    var(--dt-accent) 3px,
+    var(--dt-accent) 5px,
+    transparent 5px
+  );
 }
 .dt-th.is-drop-before {
   box-shadow: inset 3px 0 0 var(--dt-accent);
@@ -1112,7 +1118,9 @@ button.dt-twisty:hover {
   box-shadow: var(--dt-pinned-shadow);
 }
 .dt-cell.is-last-pinned.is-active {
-  box-shadow: inset 0 0 0 2px var(--dt-accent), var(--dt-pinned-shadow);
+  box-shadow:
+    inset 0 0 0 2px var(--dt-accent),
+    var(--dt-pinned-shadow);
 }
 .dt-spacer {
   flex: none;
@@ -1125,7 +1133,7 @@ button.dt-twisty:hover {
   align-items: center;
   gap: 6px;
   flex: none;
-  width: 56px;
+  width: var(--dt-gutter-width, 56px);
   padding: 0 6px;
   border-right: 1px solid var(--dt-border);
   color: var(--dt-fg-subtle);

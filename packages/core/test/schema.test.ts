@@ -33,7 +33,13 @@ describe('inferSchema', () => {
 
   it('collects statistics', () => {
     const id = findField(schema, ['id']);
-    expect(id).toMatchObject({ kind: 'primitive', primaryType: 'number', min: 0, max: 29, distinct: 30 });
+    expect(id).toMatchObject({
+      kind: 'primitive',
+      primaryType: 'number',
+      min: 0,
+      max: 29,
+      distinct: 30,
+    });
     expect(findField(schema, ['price', 'currency'])?.constant).toBe(true);
     expect(findField(schema, ['tags'])?.rowsNonEmpty).toBe(15);
   });
@@ -60,11 +66,22 @@ describe('inferSchema', () => {
 
   it('expands objects, array items and map keys', () => {
     const price = findField(schema, ['price']);
-    expect(price && fieldChildren(price).map((f) => f.id)).toEqual(['price.amount', 'price.currency']);
+    expect(price && fieldChildren(price).map((f) => f.id)).toEqual([
+      'price.amount',
+      'price.currency',
+    ]);
     const variants = findField(schema, ['variants']);
-    expect(variants && fieldChildren(variants).map((f) => f.id)).toEqual(['variants[].sku', 'variants[].stock']);
+    expect(variants && fieldChildren(variants).map((f) => f.id)).toEqual([
+      'variants[].sku',
+      'variants[].stock',
+    ]);
     const labels = findField(schema, ['labels']);
-    expect(labels && fieldChildren(labels).map((f) => f.id).slice(0, 2)).toEqual(['labels.fr', 'labels.en']);
+    expect(
+      labels &&
+        fieldChildren(labels)
+          .map((f) => f.id)
+          .slice(0, 2),
+    ).toEqual(['labels.fr', 'labels.en']);
   });
 
   it('flattens every field', () => {

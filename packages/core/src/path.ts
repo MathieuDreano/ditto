@@ -148,6 +148,9 @@ export function compilePath(path: Path): Accessor {
   if (cached) return cached;
   const steps = compileSteps(path);
   const accessor: Accessor = (root, bindings) => {
+    // the array (or map) a row was split on reads as the element of that row
+    const own = bindings?.[id];
+    if (own) return { values: own.value === undefined ? [] : [own.value], multi: false };
     let current: unknown[] = [root];
     let multi = false;
     for (const step of steps) {

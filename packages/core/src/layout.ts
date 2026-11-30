@@ -58,14 +58,22 @@ interface TreeLeaf {
 }
 type TreeNode = TreeGroup | TreeLeaf;
 
-function build(columns: ReadonlyArray<{ column: ColumnSpec; index: number }>, depth: number): TreeNode[] {
+function build(
+  columns: ReadonlyArray<{ column: ColumnSpec; index: number }>,
+  depth: number,
+): TreeNode[] {
   const out: TreeNode[] = [];
   let i = 0;
   while (i < columns.length) {
     const entry = columns[i] as { column: ColumnSpec; index: number };
     const path = entry.column.path;
     if (path.length <= depth + 1) {
-      out.push({ kind: 'leaf', segments: path.slice(depth), column: entry.column, index: entry.index });
+      out.push({
+        kind: 'leaf',
+        segments: path.slice(depth),
+        column: entry.column,
+        index: entry.index,
+      });
       i += 1;
       continue;
     }
@@ -97,7 +105,8 @@ function compress(node: TreeNode): TreeNode {
 
 function depthOf(nodes: readonly TreeNode[]): number {
   let max = 1;
-  for (const node of nodes) if (node.kind === 'group') max = Math.max(max, 1 + depthOf(node.children));
+  for (const node of nodes)
+    if (node.kind === 'group') max = Math.max(max, 1 + depthOf(node.children));
   return max;
 }
 
@@ -107,7 +116,10 @@ function depthOf(nodes: readonly TreeNode[]): number {
  */
 export function headerLayout(columns: readonly ColumnSpec[]): HeaderLayout {
   const indexed = columns.map((column, index) => ({ column, index }));
-  const parts = [indexed.filter((entry) => entry.column.pinned), indexed.filter((entry) => !entry.column.pinned)];
+  const parts = [
+    indexed.filter((entry) => entry.column.pinned),
+    indexed.filter((entry) => !entry.column.pinned),
+  ];
   const trees = parts.map((part) => {
     // pinned columns must be contiguous for grouping: split into runs of consecutive indexes
     const runs: Array<typeof part> = [];

@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { JsonParseError, detectRoots, extractRows, loadDocument, locateJsonError, parseDocument } from '../src';
+import {
+  JsonParseError,
+  detectRoots,
+  extractRows,
+  loadDocument,
+  locateJsonError,
+  parseDocument,
+} from '../src';
 
 describe('parseDocument', () => {
   it('parses JSON and strips a BOM', () => {
@@ -7,7 +14,10 @@ describe('parseDocument', () => {
   });
 
   it('falls back to NDJSON', () => {
-    expect(parseDocument('{"a":1}\n{"a":2}\n')).toEqual({ doc: [{ a: 1 }, { a: 2 }], format: 'ndjson' });
+    expect(parseDocument('{"a":1}\n{"a":2}\n')).toEqual({
+      doc: [{ a: 1 }, { a: 2 }],
+      format: 'ndjson',
+    });
   });
 
   it('reports the failing NDJSON line', () => {
@@ -36,7 +46,13 @@ describe('parseDocument', () => {
 
 describe('locateJsonError', () => {
   it('accepts valid JSON', () => {
-    for (const text of ['1', ' "a\\u00e9\\n" ', '[]', '{}', '[1,-2.5e3,true,false,null,{"a":[{}]}]']) {
+    for (const text of [
+      '1',
+      ' "a\\u00e9\\n" ',
+      '[]',
+      '{}',
+      '[1,-2.5e3,true,false,null,{"a":[{}]}]',
+    ]) {
       expect(locateJsonError(text)).toBeUndefined();
     }
   });

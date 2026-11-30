@@ -6,8 +6,16 @@ import { AutoThemeIcon, CloseIcon, GitHubIcon, Logo, MoonIcon, SunIcon } from '.
 
 export const REPOSITORY_URL = 'https://github.com/MathieuDreano/ditto';
 
-const THEME_NEXT: Record<ThemeSetting, ThemeSetting> = { auto: 'light', light: 'dark', dark: 'auto' };
-const THEME_LABEL: Record<ThemeSetting, string> = { auto: 'Theme: system', light: 'Theme: light', dark: 'Theme: dark' };
+const THEME_NEXT: Record<ThemeSetting, ThemeSetting> = {
+  auto: 'light',
+  light: 'dark',
+  dark: 'auto',
+};
+const THEME_LABEL: Record<ThemeSetting, string> = {
+  auto: 'Theme: system',
+  light: 'Theme: light',
+  dark: 'Theme: dark',
+};
 const THEME_ICON = { auto: AutoThemeIcon, light: SunIcon, dark: MoonIcon } as const;
 
 export interface DocumentInfo {
@@ -58,7 +66,11 @@ export function AppHeader({
           {roots.length > 1 && onRoot && (
             <label className="app-root">
               <span>Rows from</span>
-              <select value={document.rootId} onChange={(event) => onRoot(event.target.value)} aria-label="Rows from">
+              <select
+                value={document.rootId}
+                onChange={(event) => onRoot(event.target.value)}
+                aria-label="Rows from"
+              >
                 {roots.map((root) => (
                   <option key={root.id} value={root.id}>
                     {rootLabel(root)}
@@ -81,11 +93,24 @@ export function AppHeader({
         >
           <ThemeIcon />
         </button>
-        <a className="app-icon-button" href={REPOSITORY_URL} target="_blank" rel="noreferrer" title="Source on GitHub" aria-label="Source on GitHub">
+        <a
+          className="app-icon-button"
+          href={REPOSITORY_URL}
+          target="_blank"
+          rel="noreferrer"
+          title="Source on GitHub"
+          aria-label="Source on GitHub"
+        >
           <GitHubIcon />
         </a>
         {onClose && (
-          <button type="button" className="app-icon-button" onClick={onClose} title="Close document" aria-label="Close document">
+          <button
+            type="button"
+            className="app-icon-button"
+            onClick={onClose}
+            title="Close document"
+            aria-label="Close document"
+          >
             <CloseIcon />
           </button>
         )}

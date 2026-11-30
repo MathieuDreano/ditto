@@ -195,7 +195,11 @@ export function parseDocument(input: string): { doc: unknown; format: DocumentFo
               return JSON.parse(line);
             } catch (lineError) {
               const parsed = toParseError(lineError, line);
-              throw new JsonParseError(`Line ${index + 1}: ${parsed.message}`, index + 1, parsed.column);
+              throw new JsonParseError(
+                `Line ${index + 1}: ${parsed.message}`,
+                index + 1,
+                parsed.column,
+              );
             }
           }),
           format: 'ndjson',
@@ -247,7 +251,13 @@ export function detectRoots(doc: unknown, maxDepth = 6): RootCandidate[] {
     if (!isPlainObject(value)) return;
     if (isEntriesObject(value)) {
       const count = Object.keys(value).length;
-      candidates.push({ path, id: rootId('entries', path), kind: 'entries', count, objectRatio: 1 });
+      candidates.push({
+        path,
+        id: rootId('entries', path),
+        kind: 'entries',
+        count,
+        objectRatio: 1,
+      });
     }
     if (depth >= maxDepth) return;
     for (const [key, child] of Object.entries(value)) visit(child, [...path, key], depth + 1);
@@ -262,7 +272,13 @@ export function detectRoots(doc: unknown, maxDepth = 6): RootCandidate[] {
   });
   const best = candidates[0];
   if (!best || (best.objectRatio < 0.5 && !Array.isArray(doc))) {
-    candidates.unshift({ path: [], id: rootId('single', []), kind: 'single', count: 1, objectRatio: 1 });
+    candidates.unshift({
+      path: [],
+      id: rootId('single', []),
+      kind: 'single',
+      count: 1,
+      objectRatio: 1,
+    });
   }
   return candidates;
 }
@@ -278,7 +294,8 @@ export function extractRows(doc: unknown, root: Pick<RootCandidate, 'path' | 'ki
       isPlainObject(element) ? { $key: key, ...element } : { $key: key, value: element },
     );
   }
-  if (Array.isArray(value)) return value.map((element) => (isPlainObject(element) ? element : { value: element }));
+  if (Array.isArray(value))
+    return value.map((element) => (isPlainObject(element) ? element : { value: element }));
   return [isPlainObject(value) ? value : { value }];
 }
 

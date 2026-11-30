@@ -120,24 +120,42 @@ export function ColumnMenu({ column, anchor, onClose, onAutoFit }: ColumnMenuPro
           {(renaming || column.id !== label) && <code className="dt-path">{column.id}</code>}
           {field && (
             <div className="dt-menu-stats">
-              {percent(field.rowsNonEmpty, schema.rowCount)} filled · {field.distinctCapped ? '≥' : ''}
+              {percent(field.rowsNonEmpty, schema.rowCount)} filled ·{' '}
+              {field.distinctCapped ? '≥' : ''}
               {field.distinct} distinct
-              {field.min !== undefined && field.max !== undefined ? ` · ${field.min} – ${field.max}` : ''}
+              {field.min !== undefined && field.max !== undefined
+                ? ` · ${field.min} – ${field.max}`
+                : ''}
             </div>
           )}
         </div>
       </div>
       <MenuList>
-        <MenuItem icon={<ArrowUp />} checked={dir === 'asc'} onSelect={() => run((v) => setSort(v, [{ path: column.path, dir: 'asc' }]))}>
+        <MenuItem
+          icon={<ArrowUp />}
+          checked={dir === 'asc'}
+          onSelect={() => run((v) => setSort(v, [{ path: column.path, dir: 'asc' }]))}
+        >
           Sort ascending
         </MenuItem>
-        <MenuItem icon={<ArrowDown />} checked={dir === 'desc'} onSelect={() => run((v) => setSort(v, [{ path: column.path, dir: 'desc' }]))}>
+        <MenuItem
+          icon={<ArrowDown />}
+          checked={dir === 'desc'}
+          onSelect={() => run((v) => setSort(v, [{ path: column.path, dir: 'desc' }]))}
+        >
           Sort descending
         </MenuItem>
         {dir && (
           <MenuItem
             icon={<Close />}
-            onSelect={() => run((v) => setSort(v, v.sort.filter((spec) => !samePath(spec.path, column.path))))}
+            onSelect={() =>
+              run((v) =>
+                setSort(
+                  v,
+                  v.sort.filter((spec) => !samePath(spec.path, column.path)),
+                ),
+              )
+            }
           >
             Clear sort
           </MenuItem>
@@ -152,7 +170,11 @@ export function ColumnMenu({ column, anchor, onClose, onAutoFit }: ColumnMenuPro
         >
           Filter…
         </MenuItem>
-        <MenuItem icon={<Group />} checked={grouped} onSelect={() => run((v) => toggleGroupBy(v, column.path))}>
+        <MenuItem
+          icon={<Group />}
+          checked={grouped}
+          onSelect={() => run((v) => toggleGroupBy(v, column.path))}
+        >
           Group rows by {label}
         </MenuItem>
         {targets.map((target) => (
@@ -167,7 +189,10 @@ export function ColumnMenu({ column, anchor, onClose, onAutoFit }: ColumnMenuPro
           </MenuItem>
         ))}
         {expandable && (
-          <MenuItem icon={<Expand />} onSelect={() => run((v) => expandColumn(v, column.path, schema))}>
+          <MenuItem
+            icon={<Expand />}
+            onSelect={() => run((v) => expandColumn(v, column.path, schema))}
+          >
             Show sub-fields as columns
           </MenuItem>
         )}
@@ -196,12 +221,18 @@ export function ColumnMenu({ column, anchor, onClose, onAutoFit }: ColumnMenuPro
               label="Summary on group rows"
               value={view.aggregates[column.id] ?? 'none'}
               options={AGGREGATE_OPTIONS}
-              onChange={(fn) => run((v) => setAggregate(v, column.id, fn === 'none' ? null : fn), false)}
+              onChange={(fn) =>
+                run((v) => setAggregate(v, column.id, fn === 'none' ? null : fn), false)
+              }
             />
           </>
         )}
         <MenuSeparator />
-        <MenuItem icon={<Pin />} checked={!!column.pinned} onSelect={() => run((v) => pinColumn(v, column.id, !column.pinned))}>
+        <MenuItem
+          icon={<Pin />}
+          checked={!!column.pinned}
+          onSelect={() => run((v) => pinColumn(v, column.id, !column.pinned))}
+        >
           {column.pinned ? 'Unpin' : 'Pin to the left'}
         </MenuItem>
         <MenuItem icon={<span className="dt-glyph">Aa</span>} onSelect={() => setRenaming(true)}>

@@ -37,7 +37,9 @@ export function StatusBar() {
             type="button"
             className="dt-link-btn"
             title={`Auto-hidden: ${autoHidden.join(', ')}`}
-            onClick={() => setView((v) => setOption(setOption(v, 'hideEmpty', false), 'hideConstant', false))}
+            onClick={() =>
+              setView((v) => setOption(setOption(v, 'hideEmpty', false), 'hideConstant', false))
+            }
           >
             +{formatCount(autoHidden.length)} hidden
           </button>

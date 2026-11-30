@@ -1,4 +1,10 @@
-import { segmentsLabel, summarize, type ColumnSpec, type Filter, type Path } from '@mdreano/ditto-core';
+import {
+  segmentsLabel,
+  summarize,
+  type ColumnSpec,
+  type Filter,
+  type Path,
+} from '@mdreano/ditto-core';
 
 export function pathLabel(path: Path): string {
   return segmentsLabel(path) || '(root)';

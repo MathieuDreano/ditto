@@ -1,0 +1,21 @@
+{
+  "name": "ditto",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Ditto — explore large lists of JSON objects as a focused, flexible table.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@mdreano/ditto-core": "0.1.0",
+    "@mdreano/ditto-react": "0.1.0",
+    "idb-keyval": "^6.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

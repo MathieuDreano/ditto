@@ -135,8 +135,10 @@ function compileFilter(filter: Filter): Predicate | null {
     }
     case 'in':
     case 'notIn': {
-      const keys = new Set(values().map(valueKey));
-      const test: Predicate = (row) => anyCandidate(row, (value) => keys.has(valueKey(value)));
+      // empty values (missing, null, "", [], {}) all match the "(empty)" facet
+      const normalize = (value: unknown) => valueKey(isEmpty(value) ? undefined : value);
+      const keys = new Set(values().map(normalize));
+      const test: Predicate = (row) => anyCandidate(row, (value) => keys.has(normalize(value)));
       return filter.op === 'in' ? test : (row) => !test(row);
     }
     case 'eq':

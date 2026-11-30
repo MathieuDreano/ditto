@@ -62,6 +62,15 @@ describe('filterRows', () => {
     expect(filtered({ path: ['variants', '[]', 'sku'], op: 'eq', value: 'H1' })).toEqual(['2']);
   });
 
+  it('matches every kind of empty value with the empty facet', () => {
+    const [empty] = facetValues(rows, ['price']).filter((facet) => facet.value === undefined);
+    expect(empty?.count).toBe(1);
+    expect(filtered({ path: ['price'], op: 'in', values: [undefined] })).toEqual(['2']);
+    // a stored view serializes undefined as null
+    expect(filtered({ path: ['price'], op: 'in', values: [null] })).toEqual(['2']);
+    expect(filtered({ path: ['tags'], op: 'notIn', values: [undefined] })).toEqual(['0', '1', '3']);
+  });
+
   it('supports comparisons and ranges', () => {
     expect(filtered({ path: ['price'], op: 'gt', value: 20 })).toEqual(['1', '3']);
     expect(filtered({ path: ['price'], op: 'lte', value: '25' })).toEqual(['0', '3']);

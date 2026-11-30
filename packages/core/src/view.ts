@@ -327,7 +327,7 @@ export function expandColumn(view: ViewState, path: Path, schema: Schema): ViewS
 
 /** Merges every column under `prefix` back into a single column. */
 export function collapseGroup(view: ViewState, prefix: Path): ViewState {
-  let target = [...prefix];
+  const target = [...prefix];
   while (target.length > 1 && (target.at(-1) === EACH || target.at(-1) === EACH_VALUE)) target.pop();
   const indexes: number[] = [];
   view.columns.forEach((spec, i) => {
